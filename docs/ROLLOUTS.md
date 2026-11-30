@@ -41,7 +41,7 @@ The Excalidraw pilot is configured separately; this table records the state befo
 | media | Deployment/aurral | Recreate | aurral-config-pvc, aurral-music-pvc, downloads-pvc | yes |
 | media | Deployment/cantus | Recreate | cantus-music-pvc, downloads-pvc, cantus-uploads-pvc | yes |
 | media | Deployment/holyarrs | Recreate | holyarrs-config-pvc, media-pvc, downloads-pvc | yes |
-| media | Deployment/jellyfin | Recreate | jellyfin-config-pvc, jellyfin-data-pvc, media-pvc | yes |
+| media | Deployment/jellyfin | Recreate | jellyfin-config-pvc, jellyfin-data-pvc, jellyfin-trickplay-pvc, media-pvc | yes |
 | media | Deployment/navidrome | Recreate | soundcloud-music-pvc, aurral-music-pvc, navidrome-data-pvc | yes |
 | media | Deployment/prowlarr | Recreate | prowlarr-config-pvc | yes |
 | media | Deployment/radarr | Recreate | radarr-config-pvc, downloads-pvc, media-pvc | yes |

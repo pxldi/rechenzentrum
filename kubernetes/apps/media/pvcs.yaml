@@ -58,6 +58,22 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: jellyfin-trickplay-pvc
+  namespace: media
+  labels:
+    # Seek previews. Jellyfin generates them again from the videos.
+    backup.rechenzentrum.dev/reproducible: "true"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: jellyfin-config-pvc
   namespace: media
 spec:

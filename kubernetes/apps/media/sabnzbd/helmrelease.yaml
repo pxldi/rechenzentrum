@@ -32,7 +32,7 @@ spec:
       main:
         podSpec:
           annotations:
-            backup.velero.io/backup-volumes-excludes: "downloads"
+            backup.velero.io/backup-volumes-excludes: "downloads,media-downloads"
     env:
       TZ: "Europe/Berlin"
     persistence:
@@ -44,4 +44,14 @@ spec:
         type: pvc
         existingClaim: downloads-pvc
         mountPath: /downloads
+        readOnly: false
+      # HolyArrs mounts all of media-pvc at /media. Finished movie and TV jobs
+      # go here, on the library's own disk and at the same path, so an import
+      # is a move instead of a copy from downloads-pvc on the other disk.
+      media-downloads:
+        enabled: true
+        type: pvc
+        existingClaim: media-pvc
+        subPath: downloads
+        mountPath: /media/downloads
         readOnly: false

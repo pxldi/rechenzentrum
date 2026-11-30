@@ -45,7 +45,7 @@ The Excalidraw pilot is configured separately; this table records the state befo
 | media | Deployment/navidrome | Recreate | soundcloud-music-pvc, aurral-music-pvc, navidrome-data-pvc | yes |
 | media | Deployment/prowlarr | Recreate | prowlarr-config-pvc | yes |
 | media | Deployment/radarr | Recreate | radarr-config-pvc, downloads-pvc, media-pvc | yes |
-| media | Deployment/sabnzbd | Recreate | sabnzbd-config-pvc, downloads-pvc | yes |
+| media | Deployment/sabnzbd | Recreate | sabnzbd-config-pvc, downloads-pvc, media-pvc | yes |
 | media | StatefulSet/seerr-seerr-chart | RollingUpdate | seerr-config-pvc | yes |
 | media | Deployment/slskd | Recreate | slskd-config-pvc, downloads-pvc, cantus-music-pvc | yes |
 | media | Deployment/sonarr | Recreate | sonarr-config-pvc, downloads-pvc, media-pvc | yes |

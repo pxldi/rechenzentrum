@@ -104,7 +104,7 @@ spec:
             limits:
               memory: 512Mi
         - name: dind
-          image: docker.io/library/docker:29.10.1-dind@sha256:5d24ae532c4b32bea8fc5714ec34a7db838c9f668d18b6c772b2415196a2cd83
+          image: docker.io/library/docker:29.10.1-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
           imagePullPolicy: IfNotPresent
           # Not the image's dockerd-entrypoint.sh: with TLS off it adds
           # tcp://0.0.0.0:2375 on its own, which collides with the loopback

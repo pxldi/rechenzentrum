@@ -47,6 +47,12 @@ spec:
       data:
         enabled: true
         existingClaim: jellyfin-data-pvc
+      # Seek previews land in the data directory, which Velero copies. Their own
+      # claim keeps them out of the backups; Jellyfin makes them again.
+      trickplay:
+        enabled: true
+        existingClaim: jellyfin-trickplay-pvc
+        mountPath: /data/data/trickplay
     # jellyfin no longer mounts /dev/dri itself and no longer runs privileged.
     # The device arrives through the generic device plugin
     # (kubernetes/infrastructure/device-plugins), which is what actually writes
@@ -80,6 +86,9 @@ spec:
       # started by whoever pressed play.
       limits:
         memory: 4Gi
+        # The chart default of 1500m throttled 4K transcodes that burn in
+        # picture subtitles, a step that runs on the CPU.
+        cpu: "4"
         # Claims one of the plugin's ten allocations of the render node — this is
         # what makes the kubelet hand the device to the runtime; without it the
         # container has no /dev/dri at all. Declared under limits because

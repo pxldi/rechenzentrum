@@ -306,6 +306,7 @@ data carries the reason alongside it.
 | --- | --- | --- |
 | Every `emptyDir` | 88 volumes | Destroyed with the pod; a reboot already wipes them |
 | `jellyfin` transcode and cache | 42 GB | Scratch, regenerated on demand |
+| `jellyfin-trickplay-pvc` | empty on 2026-11-30 | Seek previews; Jellyfin generates them again from the videos |
 | `media-pvc`, jellyfin `data` for media | 6.3 TB | Media library, not backup material |
 | `soundcloud-music-pvc` | 0.5 GB | Downloaded audio; Navidrome reindexes from the files |
 | Schall audio | 59 GB | Re-downloadable, and the database records what exists |

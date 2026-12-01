@@ -21,7 +21,7 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "Falco: {{ $labels.rule_name }} ({{ $value | humanize }} in 15m)"
+            summary: 'Falco: {{ $labels.rule_name }} ({{ $value | printf "%.0f" }} in 15m)'
             description: >-
               Falco matched "{{ $labels.rule_name }}" at priority {{ $labels.priority }}
               (0 Emergency to 4 Warning). Which process, container and pod is

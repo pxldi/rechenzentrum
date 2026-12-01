@@ -118,13 +118,16 @@ jobs:
     needs: update
     if: needs.update.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
-      # Starts the required checks: a PR opened with this token triggers no
-      # pull_request workflows, but workflow_dispatch is exempt from that rule.
+      # A PR opened with this token leaves its pull_request runs waiting for
+      # approval, so this job dispatches the required checks itself.
       actions: write
+      # GitHub does not count dispatched check runs for a PR. Their results are
+      # reported as commit statuses under the same names.
+      statuses: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -187,3 +190,37 @@ jobs:
 
           gh workflow run gitops-validation.yml --ref "$branch"
           gh workflow run infra-check.yml --ref "$branch"
+
+      - name: Report the checks on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          branch="chore/flake-update"
+          sha=$(git rev-parse HEAD)
+          failed=0
+          for workflow in gitops-validation.yml infra-check.yml; do
+            run=""
+            for _ in $(seq 1 30); do
+              run=$(gh run list --workflow "$workflow" --branch "$branch" --event workflow_dispatch \
+                --limit 20 --json databaseId,headSha \
+                --jq "[.[] | select(.headSha == \"$sha\")][0].databaseId // empty")
+              [ -z "$run" ] || break
+              sleep 5
+            done
+            [ -n "$run" ] || { echo "::error::no $workflow run for $sha"; exit 1; }
+            gh run watch "$run" --interval 10 > /dev/null || true
+            # One status per job, carrying that job's own conclusion.
+            while IFS=$'\t' read -r name conclusion url; do
+              state=failure
+              [ "$conclusion" != "success" ] || state=success
+              [ "$state" = "success" ] || failed=1
+              echo "$name: $conclusion"
+              gh api "repos/$REPO/statuses/$sha" --silent \
+                -f state="$state" -f context="$name" -f target_url="$url" \
+                -f description="Dispatched run: $conclusion"
+            done < <(gh api "repos/$REPO/actions/runs/$run/jobs" \
+              --jq '.jobs[] | [.name, (.conclusion // "none"), .html_url] | @tsv')
+          done
+          exit "$failed"

@@ -106,15 +106,16 @@ spec:
       # Route alerts to Gotify via the gotify-bridge instances.
       # Watchdog (always-firing dead-man's switch) goes to healthchecks.io.
       config:
-        # The WAN drops for about a minute at 03:00 every night, and every
-        # flux source that fetches then fails DNS. A source that is still
-        # failing after 03:15 re-fires and gets through.
+        # The router reboots on Mondays at 06:00, and every flux source that
+        # fetches then fails DNS. A source that is still failing after 06:15
+        # re-fires and gets through.
         time_intervals:
-          - name: nightly-wan-drop
+          - name: weekly-router-reboot
             time_intervals:
-              - times:
-                  - start_time: "02:55"
-                    end_time: "03:15"
+              - weekdays: ["monday"]
+                times:
+                  - start_time: "05:55"
+                    end_time: "06:15"
                 location: Europe/Berlin
           - name: weekly-digest
             time_intervals:
@@ -188,7 +189,7 @@ spec:
               group_wait: 15m
               group_interval: 30m
               repeat_interval: 12h
-              mute_time_intervals: ["nightly-wan-drop"]
+              mute_time_intervals: ["weekly-router-reboot"]
               matchers:
                 - severity = "error"
                 - kind =~ "GitRepository|HelmRepository|OCIRepository|Bucket"
@@ -208,7 +209,7 @@ spec:
             - receiver: gotify-flux
               group_interval: 30m
               repeat_interval: 12h
-              mute_time_intervals: ["nightly-wan-drop"]
+              mute_time_intervals: ["weekly-router-reboot"]
               matchers:
                 - severity = "error"
             # Image CVEs: the per-image alert only records state, and the

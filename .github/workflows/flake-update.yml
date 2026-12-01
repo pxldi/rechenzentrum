@@ -1,45 +1,60 @@
 ---
 name: Flake Update
 
-# Answers the audit's "who bumps the flake input", where the answer had been
-# nobody: nixpkgs sat pinned for four months without kernel, openssh, systemd
-# or containerd fixes.
+# Keeps nixpkgs current, so the node gets its kernel, openssh, systemd and
+# k3s security fixes within a day of nixos-26.05 shipping them.
 #
 # Renovate cannot do this one. Its `nix` manager shells out to the `nix` binary
-# to update a flake.lock, and the renovate/renovate image does not ship it — so
-# enabling that manager would produce something that silently does nothing,
-# which is the failure mode this whole audit kept finding.
+# to update a flake.lock, and the renovate/renovate image does not ship it, so
+# enabling that manager would produce something that silently does nothing.
 #
-# A PR rather than a push, deliberately. Merging to main is deploying in this
-# repo, and a kernel series jump is not something to discover after the fact.
-# The PR body carries what actually changed, so the decision is informed:
-# k3s moving is a different conversation from a kernel patch bump.
+# The update goes through a PR and the required checks, and merges itself when
+# they pass. Two changes wait for a person instead, because they need reading
+# first: a new k3s minor version (a Kubernetes upgrade) and a new kernel series
+# (otbr's Thread dongle, the device plugin's /dev/dri and
+# boot.supportedFilesystems depend on it). An evaluation that returns no
+# version also waits.
 #
 # Merging the PR reaches the node. nix/modules/autoupgrade.nix rebuilds the
-# host from main every morning at 04:45 as root (`nixos-rebuild switch`), so a
-# merged flake.lock is live the next day. allowReboot is off, so a new kernel
-# is installed but only runs after a reboot somebody chooses to do.
+# host from main every morning at 04:45 as root (`nixos-rebuild switch`).
+# allowReboot is off, so a new kernel is installed but runs only after a reboot
+# somebody chooses to do.
 
 on:
   schedule:
-    # Sundays 05:23 UTC. Off the hour because GitHub delays scheduled runs that
-    # cluster at :00.
-    - cron: "23 5 * * 0"
+    # 23:17 UTC, 00:17 or 01:17 in Berlin. That leaves hours for a delayed
+    # start and the checks before the node pulls main at 04:45. Off the hour
+    # because GitHub delays scheduled runs that cluster at :00.
+    - cron: "17 23 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: flake-update
+  cancel-in-progress: false
 
 jobs:
+  # Runs nix and a third-party action, so it holds a read-only token. The lock
+  # file leaves it as a job output.
   update:
     if: vars.ENABLE_FLAKE_UPDATES == 'true'
-    name: Update flake.lock and open a PR
+    name: Update flake.lock
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      before: ${{ steps.update.outputs.before }}
+      after: ${{ steps.update.outputs.after }}
+      lock: ${{ steps.update.outputs.lock }}
+      hold: ${{ steps.eval.outputs.hold }}
+      detail: ${{ steps.eval.outputs.detail }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install nix
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086  # v31.11.5
@@ -51,76 +66,124 @@ jobs:
         id: update
         run: |
           set -euo pipefail
+          cp -r nix "$RUNNER_TEMP/nix-before"
           before=$(jq -r '.nodes.nixpkgs.locked.rev' nix/flake.lock)
           nix flake update --flake ./nix
           after=$(jq -r '.nodes.nixpkgs.locked.rev' nix/flake.lock)
-          if [ "$before" = "$after" ]; then
+          if git diff --quiet -- nix/flake.lock; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "nixpkgs unchanged at ${before:0:10}; nothing to do"
+            echo "flake.lock unchanged at ${before:0:10}; nothing to do"
             exit 0
           fi
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "before=${before:0:10}" >> "$GITHUB_OUTPUT"
-          echo "after=${after:0:10}" >> "$GITHUB_OUTPUT"
+          {
+            echo "changed=true"
+            echo "before=${before:0:10}"
+            echo "after=${after:0:10}"
+            echo "lock=$(base64 -w0 nix/flake.lock)"
+          } >> "$GITHUB_OUTPUT"
 
-      # The useful part. "The lock moved" is not interesting; what it moves is.
-      # A k3s change is a Kubernetes upgrade and needs planning; a kernel series
-      # jump touches the Thread dongle, /dev/dri and ntfs. Surfacing both in the
-      # PR body is the difference between a reviewable bump and a leap of faith.
       - name: Work out what actually changes
         id: eval
         if: steps.update.outputs.changed == 'true'
         run: |
           set -euo pipefail
           ev() {
-            nix eval --raw --impure --expr "
-              let np = builtins.getFlake \"$PWD/nix\";
-                  pkgs = import np.inputs.nixpkgs { system = \"x86_64-linux\"; };
-              in $1" 2>/dev/null || echo "unknown"
+            nix eval --raw "path:$1#nixosConfigurations.rechenzentrum.config.$2" \
+              2>/dev/null || echo "unknown"
           }
+          old="$RUNNER_TEMP/nix-before"
+          new="$PWD/nix"
+          k3s_old=$(ev "$old" services.k3s.package.version)
+          k3s_new=$(ev "$new" services.k3s.package.version)
+          krn_old=$(ev "$old" boot.kernelPackages.kernel.version)
+          krn_new=$(ev "$new" boot.kernelPackages.kernel.version)
+          series() { echo "$1" | cut -d. -f1,2; }
+          hold=false
+          for v in "$k3s_old" "$k3s_new" "$krn_old" "$krn_new"; do
+            [ "$v" != "unknown" ] || hold=true
+          done
+          [ "$(series "$k3s_old")" = "$(series "$k3s_new")" ] || hold=true
+          [ "$(series "$krn_old")" = "$(series "$krn_new")" ] || hold=true
           {
+            echo "hold=$hold"
             echo "detail<<FLAKE_EOF"
-            echo "k3s      = $(ev 'np.nixosConfigurations.rechenzentrum.config.services.k3s.package.version')"
-            echo "kernel   = $(ev 'pkgs.linuxPackages.kernel.version')"
+            echo "k3s      $k3s_old -> $k3s_new"
+            echo "kernel   $krn_old -> $krn_new"
             echo "FLAKE_EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Open the PR
-        if: steps.update.outputs.changed == 'true'
+  # Holds the write token and runs only checkout, git and gh.
+  publish:
+    name: Open the PR
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      # Starts the required checks: a PR opened with this token triggers no
+      # pull_request workflows, but workflow_dispatch is exempt from that rule.
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Open or update the PR
         env:
           GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ steps.update.outputs.before }}
-          AFTER: ${{ steps.update.outputs.after }}
-          DETAIL: ${{ steps.eval.outputs.detail }}
+          BEFORE: ${{ needs.update.outputs.before }}
+          AFTER: ${{ needs.update.outputs.after }}
+          LOCK: ${{ needs.update.outputs.lock }}
+          HOLD: ${{ needs.update.outputs.hold }}
+          DETAIL: ${{ needs.update.outputs.detail }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          branch="chore/flake-update-$(date -u +%Y%m%d)"
+          branch="chore/flake-update"
+          title="chore(nix): bump flake.lock (nixpkgs ${BEFORE} -> ${AFTER})"
+          echo "$LOCK" | base64 -d > nix/flake.lock
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git add nix/flake.lock
-          git commit -m "chore(nix): bump flake.lock (nixpkgs ${BEFORE} -> ${AFTER})"
-          git push -u origin "$branch"
-          # Built with printf rather than a heredoc: markdown code fences must
-          # start at column 0, and a heredoc inside this block scalar cannot
-          # produce that without escaping out of the YAML.
+          git commit -m "$title"
+          git push --force origin "$branch"
+
+          if [ "$HOLD" = "true" ]; then
+            verdict="**Waits for you.** k3s changes its minor version, the kernel changes its series, or an evaluation returned no version."
+          else
+            verdict="Merges itself when the required checks pass."
+          fi
+          # Built with printf because markdown code fences must start at column
+          # 0, and a heredoc inside this block scalar cannot produce that.
           printf '%s\n' \
-            "Scheduled weekly flake update. \`nixpkgs ${BEFORE} -> ${AFTER}\`" \
-            "" \
-            "What this moves, evaluated against the new inputs:" \
+            "Scheduled flake update. \`nixpkgs ${BEFORE} -> ${AFTER}\`" \
             "" \
             '```' \
             "${DETAIL}" \
             '```' \
             "" \
-            "Compare with what the node runs now: \`k3s --version\`, \`uname -r\`." \
+            "$verdict" \
             "" \
-            "**If k3s changed** this is a Kubernetes upgrade - check CRDs, admission policies and storage before merging." \
-            "" \
-            "**If the kernel series changed** (6.6 -> 6.12 and the like), three things here are driver-adjacent: otbr's Thread dongle, the device plugin's \`/dev/dri\`, and \`boot.supportedFilesystems\`." \
-            "" \
-            "**Merging deploys this.** The node runs \`nixos-rebuild switch\` from main at 04:45 the next morning (nix/modules/autoupgrade.nix). A new kernel is installed but runs only after a manual reboot, because allowReboot is off." \
-            > /tmp/pr-body.md
-          gh pr create \
-            --title "chore(nix): bump flake.lock (nixpkgs ${BEFORE} -> ${AFTER})" \
-            --body-file /tmp/pr-body.md
+            "Merging deploys this: the node runs \`nixos-rebuild switch\` from main at 04:45 (nix/modules/autoupgrade.nix). A new kernel runs only after a reboot." \
+            > "$RUNNER_TEMP/pr-body.md"
+
+          pr=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr create --head "$branch" --base main --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+            pr=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number')
+          fi
+
+          # An earlier run may have enabled auto-merge on the same PR.
+          if [ "$HOLD" = "true" ]; then
+            gh pr merge "$pr" --disable-auto || true
+            gh pr edit "$pr" --add-assignee "$OWNER"
+          else
+            gh pr merge "$pr" --auto --squash
+          fi
+
+          gh workflow run gitops-validation.yml --ref "$branch"
+          gh workflow run infra-check.yml --ref "$branch"

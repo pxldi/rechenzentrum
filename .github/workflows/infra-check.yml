@@ -23,6 +23,9 @@ name: Infrastructure Checks
 on:
   pull_request:
     branches: ["main"]
+  # flake-update.yml starts these by hand, because a PR opened with the Actions
+  # token triggers no pull_request run.
+  workflow_dispatch:
 
 # The default token is read-only here; nothing in these jobs writes.
 permissions:

@@ -53,10 +53,9 @@ in
   #   the new generation -- a config-only change never reboots.
   # - The fetch is anonymous over https. The repository is public since the
   #   2026-09-12 handover, so the host holds no credential for it at all.
-  # - 04:45, not a round number. 03:00 is when the internet goes away every
-  #   night (renovate learned that the hard way), velero's daily backup runs
-  #   at 04:00 local, and fredy restarts at 05:17. 04:45 is between them and
-  #   after the backup has had 45 minutes.
+  # - 04:45, not a round number. Velero's daily backup runs at 02:20 UTC, which
+  #   is 03:20 or 04:20 local, and fredy restarts at 05:17. 04:45 is between
+  #   them. flake-update.yml merges its PR well before that.
   #
   # The unit still restarts services whose definition changed, including
   # k3s.service if k3s.nix changes. On a single node that bounces every pod

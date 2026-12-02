@@ -60,6 +60,28 @@ spec:
             # The default is 2048, above the container limit below.
             - name: AURRAL_WORKER_MAX_HEAP_MB
               value: "768"
+            # Sign-in through authentik (terraform/authentik/oidc-apps.tf,
+            # application aurral-sso). A public client with PKCE, so there is no
+            # secret. Local passwords keep working beside it: Subsonic clients
+            # need them on /rest, and they are the way back if authentik is down.
+            - name: OIDC_ENABLED
+              value: "true"
+            - name: OIDC_ISSUER
+              value: "https://auth.pxldi.de/application/o/aurral-sso/"
+            - name: OIDC_CLIENT_ID
+              value: "yOO02aOoGFx5LS3P4RYMLGFmPJh7wo7Rl5wlDprk"
+            - name: OIDC_TOKEN_ENDPOINT_AUTH_METHOD
+              value: "none"
+            - name: OIDC_REDIRECT_URI
+              value: "https://aurral.pxldi.de/sso/callback"
+            - name: OIDC_GROUPS_CLAIM
+              value: "groups"
+            - name: OIDC_ADMIN_GROUPS
+              value: "aurral-admins"
+            - name: OIDC_DOMAIN
+              value: "https://auth.pxldi.de"
+            - name: OIDC_LOGOUT_URL
+              value: "https://auth.pxldi.de/application/o/aurral-sso/end-session/"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

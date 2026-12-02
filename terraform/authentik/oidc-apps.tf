@@ -544,3 +544,80 @@ resource "authentik_policy_binding" "romm_users" {
   group  = authentik_group.romm_users.id
   order  = 1
 }
+
+# --- Aurral ---
+#
+# Music at aurral.<domain> (kubernetes/apps/media/aurral). It sat behind
+# forward-auth until 2026-12-02, but Aurral Pocket, the phone app, calls /api
+# with Aurral's own session and cannot follow an authentik redirect. So Aurral
+# signs people in itself through this provider, and the route keeps only the
+# LAN/tailnet gate.
+#
+# Public client: Aurral sends a PKCE S256 challenge, state and nonce on every
+# login (backend/services/oidcAuth.ts) and supports
+# OIDC_TOKEN_ENDPOINT_AUTH_METHOD=none, so no secret has to reach it. The id
+# below is not a credential; the login and the group binding are. Pocket's own
+# aurralpocket://sso redirect is handled by Aurral's server, so authentik only
+# ever sees the one callback.
+#
+# The slug is aurral-sso, not aurral, because the forward-auth application
+# being destroyed in the same apply still holds "aurral".
+resource "authentik_provider_oauth2" "aurral" {
+  name        = "aurral"
+  client_id   = "yOO02aOoGFx5LS3P4RYMLGFmPJh7wo7Rl5wlDprk"
+  client_type = "public"
+
+  authorization_flow  = data.authentik_flow.default-authorization-flow.id
+  invalidation_flow   = data.authentik_flow.default-invalidation-flow.id
+  authentication_flow = authentik_flow.authentication.uuid
+
+  # OIDC_ISSUER is the per-application issuer, and openid-client verifies the
+  # id_token with RS256 against its JWKS; a public client has no secret for
+  # HS256.
+  issuer_mode                = "per_provider"
+  signing_key                = data.authentik_certificate_key_pair.jwt.id
+  include_claims_in_id_token = true
+
+  grant_types = ["authorization_code", "refresh_token"]
+
+  allowed_redirect_uris = [
+    {
+      matching_mode     = "strict"
+      redirect_uri_type = "authorization"
+      url               = "https://aurral.${var.domain}/sso/callback"
+    },
+  ]
+
+  # profile carries the groups claim that OIDC_GROUPS_CLAIM reads.
+  property_mappings = [
+    for m in data.authentik_property_mapping_provider_scope.oidc : m.id
+  ]
+}
+
+resource "authentik_application" "aurral" {
+  name = "Aurral"
+  # The slug is the issuer: https://auth.<domain>/application/o/aurral-sso/.
+  slug              = "aurral-sso"
+  protocol_provider = authentik_provider_oauth2.aurral.id
+  meta_launch_url   = "https://aurral.${var.domain}"
+  meta_description  = "Music Discovery & Requests"
+  meta_icon         = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/aurral.png"
+  open_in_new_tab   = true
+}
+
+# Aurral creates an account for anyone who completes the flow, so the same
+# people who reached it through forward-auth may open it here.
+resource "authentik_policy_binding" "aurral_users" {
+  target = authentik_application.aurral.uuid
+  group  = authentik_group.rechenzentrum_users.id
+  order  = 0
+}
+
+# Aurral sets the role from the identity provider at every SSO login
+# (OIDC_ADMIN_GROUPS), and an admin who signs in without it becomes a plain
+# user. Members of this group stay admins.
+resource "authentik_group" "aurral_admins" {
+  name         = "aurral-admins"
+  is_superuser = false
+  users        = [data.authentik_user.pxldi.id]
+}

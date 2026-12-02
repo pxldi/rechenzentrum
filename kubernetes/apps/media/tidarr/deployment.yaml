@@ -20,6 +20,10 @@ spec:
         app: tidarr
       annotations:
         backup.velero.io/backup-volumes-excludes: "downloads"
+        # Tidarr and tiddl have no speed limit, and the node shares the house
+        # Wi-Fi. k3s's flannel chain includes the bandwidth CNI plugin, which
+        # reads this when the pod is created and shapes the pod's traffic.
+        kubernetes.io/ingress-bandwidth: "50M"
     spec:
       enableServiceLinks: false
       # 568, like slskd, SABnzbd and Aurral, so Aurral can move what Tidarr

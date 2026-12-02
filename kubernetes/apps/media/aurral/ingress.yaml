@@ -12,10 +12,23 @@ spec:
   routes:
     - match: Host(`aurral.pxldi.de`)
       kind: Rule
+      priority: 10
       middlewares:
         - name: internal-only
           namespace: traefik
         - name: authentik-forward-auth
+          namespace: traefik
+      services:
+        - name: aurral
+          port: 3001
+    # Subsonic clients such as Feishin cannot follow an Authentik redirect.
+    # Aurral checks Subsonic credentials itself, and it trusts no identity
+    # header because AUTH_PROXY_ENABLED is unset, so /rest skips forward-auth.
+    - match: Host(`aurral.pxldi.de`) && PathPrefix(`/rest/`)
+      kind: Rule
+      priority: 20
+      middlewares:
+        - name: internal-only
           namespace: traefik
       services:
         - name: aurral

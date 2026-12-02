@@ -238,3 +238,19 @@ spec:
   resources:
     requests:
       storage: 50Gi
+---
+# Tidarr's /shared: its settings, the generated API key Aurral uses, and the
+# Tidal session tokens in .tiddl. Downloads and the temp folder are on
+# downloads-pvc, so this stays small.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tidarr-config-pvc
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 2Gi

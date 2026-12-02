@@ -182,6 +182,12 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[BODY].status == ok"
+  - name: Tidarr
+    group: house
+    url: http://tidarr.media.svc.cluster.local:8484/api/is-auth-active
+    <<: *house
+    conditions:
+      - "[STATUS] == 200"
   - name: SABnzbd
     group: house
     url: http://sabnzbd.media.svc.cluster.local:10097/

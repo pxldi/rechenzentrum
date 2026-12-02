@@ -1,0 +1,123 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tidarr
+  namespace: media
+  labels:
+    app: tidarr
+spec:
+  replicas: 1
+  # One writer on /shared, which holds the Tidal session and the download queue.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tidarr
+  template:
+    metadata:
+      labels:
+        app: tidarr
+      annotations:
+        backup.velero.io/backup-volumes-excludes: "downloads"
+    spec:
+      enableServiceLinks: false
+      # 568, like slskd, SABnzbd and Aurral, so Aurral can move what Tidarr
+      # finishes. The entrypoint only switches user (su-exec) when PUID is set;
+      # started as 568 without PUID it runs node directly.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      # The subPath folders below must exist and belong to 568 before they are
+      # mounted; kubelet would otherwise create them as root.
+      initContainers:
+        - name: mkdirs
+          image: busybox:1.38.0@sha256:dc2d74b28e4cf8984fa52af1f39bc7c3d9c73760b41a74d629f5d11b1ab28616
+          command: ["sh", "-c", "mkdir -p /downloads/tidarr/nzb /downloads/tidarr/library /downloads/tidarr/processing"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: downloads
+              mountPath: /downloads
+      containers:
+        - name: tidarr
+          image: cstaelen/tidarr:1.2.9@sha256:7eb46d369bee03891f2d26e019eb925ad87ccb9913b0dcc888e7a31683f5e75d
+          ports:
+            - containerPort: 8484
+              name: http
+              protocol: TCP
+          env:
+            - name: TZ
+              value: "Europe/Berlin"
+            # The PUID branch of the entrypoint sets these; this one does not.
+            # tiddl keeps its Tidal tokens under $HOME/.tiddl.
+            - name: HOME
+              value: /shared
+            - name: UMASK
+              value: "0002"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          # The image's own HEALTHCHECK uses this route; it answers without auth.
+          startupProbe:
+            httpGet:
+              path: /api/is-auth-active
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/is-auth-active
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/is-auth-active
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: config
+              mountPath: /shared
+            # Aurral's downloads go here (Tidarr's SABnzbd emulation). Aurral
+            # sees the same folder as /downloads/tidarr/nzb; its path mapping
+            # for Tidarr translates /shared/nzb_downloads to that.
+            - name: downloads
+              mountPath: /shared/nzb_downloads
+              subPath: tidarr/nzb
+            # Temp files while tiddl works. A hi-res discography does not fit
+            # on the 2Gi SSD claim.
+            - name: downloads
+              mountPath: /shared/.processing
+              subPath: tidarr/processing
+            # Downloads started by hand in Tidarr's UI. Kept out of Aurral's
+            # library, which only Aurral writes.
+            - name: downloads
+              mountPath: /music
+              subPath: tidarr/library
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "50m"
+            limits:
+              memory: "1Gi"
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: tidarr-config-pvc
+        - name: downloads
+          persistentVolumeClaim:
+            claimName: downloads-pvc

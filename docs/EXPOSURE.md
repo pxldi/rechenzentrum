@@ -15,7 +15,9 @@ Public through the Cloudflare Tunnel (`infrastructure/networking/cloudflared`):
 `cloud.pxldi.de` (Nextcloud), `photos.pxldi.de` (Immich), `keep.pxldi.de`
 (Anchor), `todo.pxldi.de` (Planka, behind forward-auth), the five claude.ai
 connectors (`*-mcp.pxldi.de`), and `auth.pxldi.de` and `branding.pxldi.de` so
-authentik logins work from outside. These are the only routes bound to
+authentik logins work from outside. `covers.pxldi.de` (discord-presence) serves
+only `/c/<random id>.jpg`, the cover of the track playing, so Discord's image
+proxy can load it. These are the only routes bound to
 Traefik's `tunnel` entrypoint. Every other route is reachable from the LAN
 and the tailnet only, until it is bound to `tunnel` and given a hostname in
 the tunnel's dashboard config.
@@ -64,7 +66,11 @@ this order (Cloudflare dashboard, Security, WAF, Custom rules):
 2. `claude.ai connectors` skips the rest for Anthropic's range
    (`160.79.104.0/21`) on the five `*-mcp` hosts and on `auth.pxldi.de`
    paths under `/application/o/` (token and discovery).
-3. `Not in Country` blocks every source outside AT, DE and CH. A user
+3. `discord covers` skips the country block for `covers.pxldi.de` paths
+   under `/c/`. Discord's image proxy fetches from data centers outside AT,
+   DE and CH and publishes no address range. The host serves nothing but
+   random-ID covers from memory, rate-limited on `Cf-Connecting-Ip`.
+4. `Not in Country` blocks every source outside AT, DE and CH. A user
    travelling elsewhere is refused at Cloudflare and never reaches the house.
 
 Cloudflare's free plan caps a request body at 100 MB. Immich uploads of

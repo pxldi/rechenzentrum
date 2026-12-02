@@ -1,8 +1,9 @@
 ---
 # Sets the owner's Discord "Listening to" status from what their Aurral
 # account plays, in any client. It polls Aurral's Subsonic API in-cluster and
-# holds a Discord gateway session only while something plays. Outbound only,
-# so it has no Service or route. Source: github.com/pxldi/aurral-discord-presence
+# holds a Discord gateway session only while something plays. Its one inbound
+# port serves the current cover to Discord's image proxy (ingress.yaml).
+# Source: github.com/pxldi/aurral-discord-presence
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,14 +38,23 @@ spec:
           type: RuntimeDefault
       containers:
         - name: discord-presence
-          image: ghcr.io/pxldi/aurral-discord-presence:sha-341273a0f530941b979fd971741cbab0ddd7baed@sha256:e9e1d46d4ddc52b761d02fe0b7d159fd40afac5abfa3448951c33a585b740578
+          image: ghcr.io/pxldi/aurral-discord-presence:sha-ec834490a222a1e664344ad05b0be4053c3d720e@sha256:db13ba09c5b9b8c7af9d955b6a07448f2079ad78117af354c84166fb25df3465
           ports:
             - containerPort: 8080
               name: health
               protocol: TCP
+            - containerPort: 8081
+              name: covers
+              protocol: TCP
           env:
             - name: AURRAL_URL
               value: "http://aurral.media.svc.cluster.local:3001"
+            # Covers are served from this pod through covers.pxldi.de;
+            # uguu.se's hosts stopped resolving on 2026-12-02.
+            - name: COVER_BASE_URL
+              value: "https://covers.pxldi.de"
+            - name: COVER_UPLOAD
+              value: "off"
           envFrom:
             # AURRAL_USER, AURRAL_PASSWORD, DISCORD_TOKEN, DISCORD_CLIENT_ID.
             # Env from a Secret is read at start, so a changed value needs a

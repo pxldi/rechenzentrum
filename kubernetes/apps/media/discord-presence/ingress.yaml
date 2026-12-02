@@ -1,0 +1,40 @@
+---
+# Public through the Cloudflare Tunnel so Discord's image proxy can fetch the
+# cover of the track that is playing. The service answers only GET/HEAD on
+# /c/<random 128-bit id>.jpg from memory and 404s everything else, so the
+# route exposes nothing beyond the cover the Discord status shows anyway.
+# Tunnel only: the house reaches nothing here it would need. Discord's proxy
+# fetches from outside AT/DE/CH, so this host has a skip rule before the
+# zone's country block (docs/EXPOSURE.md).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: discord-presence-tunnel
+  namespace: media
+spec:
+  entryPoints:
+    - tunnel
+  routes:
+    - kind: Rule
+      match: Host(`covers.pxldi.de`) && PathPrefix(`/c/`)
+      priority: 10
+      middlewares:
+        - name: covers-rate-limit-tunnel
+      services:
+        - name: discord-presence
+          port: 8081
+---
+# Keyed on Cf-Connecting-Ip: on the tunnel the remote address is a cloudflared
+# pod. One status loads one cover, so a few requests a second is plenty.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: covers-rate-limit-tunnel
+  namespace: media
+spec:
+  rateLimit:
+    average: 5
+    period: 1s
+    burst: 20
+    sourceCriterion:
+      requestHeaderName: Cf-Connecting-Ip

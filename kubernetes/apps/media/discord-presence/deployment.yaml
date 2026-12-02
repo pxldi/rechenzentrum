@@ -55,6 +55,10 @@ spec:
               value: "https://covers.pxldi.de"
             - name: COVER_UPLOAD
               value: "off"
+            # Experiment: does Discord show the album as a tooltip on the
+            # cover or as a third line under the artist?
+            - name: SHOW_ALBUM
+              value: "true"
           envFrom:
             # AURRAL_USER, AURRAL_PASSWORD, DISCORD_TOKEN, DISCORD_CLIENT_ID.
             # Env from a Secret is read at start, so a changed value needs a

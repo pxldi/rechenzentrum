@@ -188,6 +188,24 @@ spec:
             initialDelaySeconds: 20
             periodSeconds: 15
             timeoutSeconds: 5
+          # When gluetun restarts the tunnel, slskd can hang in "Disconnecting"
+          # and never log back in (2026-12-02: 40 minutes until a manual pod
+          # delete). This restarts only the slskd container once it has been
+          # logged out for 15 minutes. That is long enough for slskd's own
+          # reconnects and short server outages, and rare enough that Soulseek
+          # does not read it as a reconnect storm. /api/v0/server is open
+          # because SLSKD_NO_AUTH is set. Verified against the running pod: exit
+          # 0 on "isLoggedIn":true, 1 otherwise.
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - wget -qO- http://127.0.0.1:5030/api/v0/server | grep -q '"isLoggedIn":true'
+            initialDelaySeconds: 120
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 15
           resources:
             requests:
               memory: "896Mi"

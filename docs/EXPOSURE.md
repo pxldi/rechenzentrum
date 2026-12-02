@@ -216,6 +216,7 @@ is on Tailscale" is not an answer on its own.
 | --- | --- | --- | --- |
 | media | `aurral.pxldi.de` | LAN/tailnet, app login via Authentik OIDC | internal-only |
 | media | `tidarr.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
+| media | `koito.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | authentik | `auth.pxldi.de` | LAN/tailnet/pods | internal-or-cluster,auth-rate-limit |
 | authentik | `auth.pxldi.de` | tunnel | auth-rate-limit-tunnel |
 | grimmory | `books.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |

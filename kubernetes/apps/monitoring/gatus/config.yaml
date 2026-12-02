@@ -180,6 +180,12 @@ endpoints:
     <<: *house
     conditions:
       - "[STATUS] == 200"
+  - name: Koito
+    group: house
+    url: http://koito.media.svc.cluster.local:4110/apis/web/v1/health
+    <<: *house
+    conditions:
+      - "[STATUS] == 200"
   - name: SABnzbd
     group: house
     url: http://sabnzbd.media.svc.cluster.local:10097/

@@ -254,3 +254,19 @@ spec:
   resources:
     requests:
       storage: 2Gi
+---
+# Koito's /etc/koito: the SQLite database with the listening history, the
+# import folder and the image cache. The history is not reproducible from
+# anywhere else once Aurral scrobbles here, so it is backed up.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: koito-config-pvc
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 5Gi

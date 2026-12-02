@@ -102,6 +102,10 @@ still exist with no pod behind them until the apps, routes and authentik apps ar
 deleted. Prowlarr stays: Aurral searches Usenet through it for SABnzbd, and
 the Sources HolyArrs imported from it still search through it.
 
+Navidrome is at 0 since 2026-12-02, as a test of a few weeks. Subsonic
+clients use Aurral's own server at `aurral.pxldi.de/rest/` (LAN and tailnet,
+no forward-auth), so `music.pxldi.de` has no pod behind it.
+
 ## Deliberate exceptions
 
 - **Snacky** (`snacky.pxldi.de`) is LAN/tailnet + Authentik. It is not on the

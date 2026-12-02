@@ -77,14 +77,6 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[BODY] == Healthy"
-  - name: Navidrome
-    group: public
-    url: https://traefik.traefik.svc.cluster.local/ping
-    <<: *via-traefik
-    headers:
-      Host: music.pxldi.de
-    conditions:
-      - "[STATUS] == 200"
   - name: Home Assistant
     group: public
     url: https://traefik.traefik.svc.cluster.local/manifest.json

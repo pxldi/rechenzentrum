@@ -1,0 +1,22 @@
+---
+# Without ADMIN_PASSWORD Tidarr has no login of its own, so the route is
+# house-only and behind Authentik. Aurral reaches it in-cluster with the API key.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: tidarr
+  namespace: media
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`tidarr.pxldi.de`)
+      kind: Rule
+      middlewares:
+        - name: internal-only
+          namespace: traefik
+        - name: authentik-forward-auth
+          namespace: traefik
+      services:
+        - name: tidarr
+          port: 8484

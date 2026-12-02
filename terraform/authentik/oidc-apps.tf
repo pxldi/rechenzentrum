@@ -560,10 +560,12 @@ resource "authentik_policy_binding" "romm_users" {
 # aurralpocket://sso redirect is handled by Aurral's server, so authentik only
 # ever sees the one callback.
 #
-# The slug is aurral-sso, not aurral, because the forward-auth application
-# being destroyed in the same apply still holds "aurral".
+# The slug and the provider name are aurral-sso, not aurral, because the
+# forward-auth application and provider held "aurral".
 resource "authentik_provider_oauth2" "aurral" {
-  name        = "aurral"
+  # Provider names are unique across all provider types, and the forward-auth
+  # proxy provider was called "aurral".
+  name        = "aurral-sso"
   client_id   = "yOO02aOoGFx5LS3P4RYMLGFmPJh7wo7Rl5wlDprk"
   client_type = "public"
 

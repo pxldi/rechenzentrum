@@ -7,7 +7,10 @@ metadata:
   labels:
     app: navidrome
 spec:
-  replicas: 1
+  # Off since 2026-12-02 as a test: Feishin and the phone apps talk to
+  # Aurral's own Subsonic server. The PVCs and the route stay, so turning it
+  # back on is this one line. soundcloud-music-pvc has no player meanwhile.
+  replicas: 0
   strategy:
     type: Recreate
   selector:

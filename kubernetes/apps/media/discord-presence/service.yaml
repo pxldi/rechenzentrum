@@ -1,0 +1,18 @@
+---
+# Only the cover port. Health stays on 8080 inside the pod for the kubelet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: discord-presence
+  namespace: media
+  labels:
+    app: discord-presence
+spec:
+  type: ClusterIP
+  ports:
+    - name: covers
+      port: 8081
+      targetPort: covers
+      protocol: TCP
+  selector:
+    app: discord-presence

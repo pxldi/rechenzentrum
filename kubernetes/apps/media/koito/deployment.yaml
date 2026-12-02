@@ -91,9 +91,12 @@ spec:
             requests:
               memory: "64Mi"
               cpu: "20m"
-            # Imports of years of listens run in this process too.
+            # Imports of years of listens run in this process too. 512Mi was
+            # OOMKilled during the first Spotify import on 2026-12-02; a
+            # restarted import is safe, because listens are keyed on
+            # (track_id, listened_at).
             limits:
-              memory: "512Mi"
+              memory: "1Gi"
       volumes:
         - name: config
           persistentVolumeClaim:

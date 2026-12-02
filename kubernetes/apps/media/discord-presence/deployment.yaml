@@ -37,7 +37,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: discord-presence
-          image: ghcr.io/pxldi/aurral-discord-presence:sha-73944e61b51ef2ef4f4f209ceb16c5b6637e23f2@sha256:62e189177f6204d96f8693791a7e3a0fba50c2dda545b818597209e1b6e35731
+          image: ghcr.io/pxldi/aurral-discord-presence:sha-341273a0f530941b979fd971741cbab0ddd7baed@sha256:e9e1d46d4ddc52b761d02fe0b7d159fd40afac5abfa3448951c33a585b740578
           ports:
             - containerPort: 8080
               name: health

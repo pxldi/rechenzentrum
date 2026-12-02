@@ -1,0 +1,22 @@
+---
+# The web UI, house-only and behind Authentik. Aurral scrobbles to the Service
+# in-cluster with a Koito API key, so it never passes this route.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: koito
+  namespace: media
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`koito.pxldi.de`)
+      kind: Rule
+      middlewares:
+        - name: internal-only
+          namespace: traefik
+        - name: authentik-forward-auth
+          namespace: traefik
+      services:
+        - name: koito
+          port: 4110

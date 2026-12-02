@@ -15,6 +15,7 @@ resources:
   - schall
   - aurral
   - tidarr
+  - koito
   - networkpolicy-egress-slskd.yaml
 components:
   # Egress. Nine workloads that talk to each other by Service name: the *arr

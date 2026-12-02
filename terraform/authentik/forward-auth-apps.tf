@@ -47,6 +47,12 @@ locals {
       icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/tidarr.png"
       description = "Tidal Downloads for Aurral"
     }
+    koito = {
+      name        = "Koito"
+      host        = "koito.${var.domain}"
+      icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/koito.png"
+      description = "Listening Statistics"
+    }
     schall = {
       name        = "Schall"
       host        = "schall.${var.domain}"

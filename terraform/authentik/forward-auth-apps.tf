@@ -41,12 +41,6 @@ locals {
       icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/slskd.png"
       description = "Soulseek Music Sharing"
     }
-    aurral = {
-      name        = "Aurral"
-      host        = "aurral.${var.domain}"
-      icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/aurral.png"
-      description = "Music Discovery & Requests"
-    }
     tidarr = {
       name        = "Tidarr"
       host        = "tidarr.${var.domain}"

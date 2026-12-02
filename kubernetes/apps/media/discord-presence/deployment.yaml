@@ -58,12 +58,6 @@ spec:
             # Shown as a third line under the artist (checked 2026-12-02).
             - name: SHOW_ALBUM
               value: "true"
-            # Experiment: Discord documents activity buttons for RPC apps
-            # only; this checks whether a user account's status shows one.
-            - name: BUTTON_LABEL
-              value: "Aurral"
-            - name: BUTTON_URL
-              value: "https://aurral.org"
           envFrom:
             # AURRAL_USER, AURRAL_PASSWORD, DISCORD_TOKEN, DISCORD_CLIENT_ID.
             # Env from a Secret is read at start, so a changed value needs a

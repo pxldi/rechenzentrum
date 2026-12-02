@@ -49,6 +49,7 @@ The Excalidraw pilot is configured separately; this table records the state befo
 | media | StatefulSet/seerr-seerr-chart | RollingUpdate | seerr-config-pvc | yes |
 | media | Deployment/tidarr | Recreate | tidarr-config-pvc, downloads-pvc | yes |
 | media | Deployment/koito | Recreate | koito-config-pvc | yes |
+| media | Deployment/discord-presence | Recreate | none | yes |
 | media | Deployment/slskd | Recreate | slskd-config-pvc, downloads-pvc, cantus-music-pvc | yes |
 | media | Deployment/sonarr | Recreate | sonarr-config-pvc, downloads-pvc, media-pvc | yes |
 | anchor | Deployment/anchor | Recreate | anchor-data | yes |

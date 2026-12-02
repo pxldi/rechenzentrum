@@ -1,0 +1,80 @@
+---
+# Sets the owner's Discord "Listening to" status from what their Aurral
+# account plays, in any client. It polls Aurral's Subsonic API in-cluster and
+# holds a Discord gateway session only while something plays. Outbound only,
+# so it has no Service or route. Source: github.com/pxldi/aurral-discord-presence
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discord-presence
+  namespace: media
+  labels:
+    app: discord-presence
+spec:
+  replicas: 1
+  # Two pods would open two Discord sessions that overwrite each other's
+  # presence.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: discord-presence
+  template:
+    metadata:
+      labels:
+        app: discord-presence
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      # Long enough to clear the presence on the way out; otherwise Discord
+      # shows the last track until the next play.
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: discord-presence
+          image: ghcr.io/pxldi/aurral-discord-presence:sha-457272a78dbc27c45712eda8ea6ae578b291530a@sha256:1d3d9eebf4c6d68a6e0540cabb0600e724f274c2f818f7699c082103b5ae2fd0
+          ports:
+            - containerPort: 8080
+              name: health
+              protocol: TCP
+          env:
+            - name: AURRAL_URL
+              value: "http://aurral.media.svc.cluster.local:3001"
+          envFrom:
+            # AURRAL_USER, AURRAL_PASSWORD, DISCORD_TOKEN, DISCORD_CLIENT_ID.
+            # Env from a Secret is read at start, so a changed value needs a
+            # pod restart.
+            - secretRef:
+                name: discord-presence-secret
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          # 200 while the poll loop runs, also with empty credentials.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "5m"
+            # A user account's READY payload can run to several megabytes.
+            limits:
+              memory: "128Mi"

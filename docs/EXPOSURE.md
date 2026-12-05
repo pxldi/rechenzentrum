@@ -13,7 +13,7 @@ proxied CNAMEs and the mail records.
 
 Public through the Cloudflare Tunnel (`infrastructure/networking/cloudflared`):
 `cloud.pxldi.de` (Nextcloud), `photos.pxldi.de` (Immich), `keep.pxldi.de`
-(Anchor), `todo.pxldi.de` (Planka, behind forward-auth), the five claude.ai
+(Anchor), `links.pxldi.de` (Karakeep), `todo.pxldi.de` (Planka, behind forward-auth), the five claude.ai
 connectors (`*-mcp.pxldi.de`), and `auth.pxldi.de` and `branding.pxldi.de` so
 authentik logins work from outside. `covers.pxldi.de` (discord-presence) serves
 only `/c/<random id>.jpg`, the cover of the track playing, so Discord's image
@@ -125,10 +125,11 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   clients and Actions runners cannot follow a login redirect, so Forgejo keeps
   its own login behind `internal-only`. Do not open it to the internet while
   runners can execute workflow code.
-- **Karakeep** (`links.pxldi.de`) stays Authentik-only, through Karakeep's own
-  OIDC login rather than forward-auth: its password form is off, and the browser
-  extension and phone apps send bearer tokens to `/api`, which a forward-auth
-  redirect would break.
+- **Karakeep** (`links.pxldi.de`) is public through the tunnel since
+  2026-12-05, for a `karakeep-users` member off the tailnet. Karakeep's own
+  OIDC login against authentik is the gate, with no forward-auth: its password
+  form is off, and the browser extension and phone apps send bearer tokens to
+  `/api`, which a forward-auth redirect would break.
 - **Anchor** (`keep.pxldi.de`) is public through the tunnel, gated by
   Anchor's own OIDC login against authentik, the Karakeep shape: the Android
   app sends bearer tokens to `/api`, which forward-auth would break. Password
@@ -247,6 +248,7 @@ is on Tailscale" is not an answer on its own.
 | anchor | `keep.pxldi.de` | LAN/tailnet | internal-only |
 | anchor | `keep.pxldi.de` | tunnel | none |
 | karakeep | `links.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
+| karakeep | `links.pxldi.de` | tunnel | none |
 | audiobookshelf | `listen.pxldi.de` | LAN/tailnet | internal-only |
 | scrutiny | `disks.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | media | `music.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |

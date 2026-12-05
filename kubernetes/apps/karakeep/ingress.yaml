@@ -24,3 +24,23 @@ spec:
       services:
         - name: karakeep
           port: 3000
+---
+# The same route on the Cloudflare Tunnel entrypoint, without the house
+# allowlist: the remote address there is a cloudflared pod. Public so a
+# karakeep-users member off the tailnet can reach it; the tunnel's public
+# hostname for links.pxldi.de is in the Cloudflare dashboard
+# (infrastructure/networking/cloudflared).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: karakeep-tunnel
+  namespace: karakeep
+spec:
+  entryPoints:
+    - tunnel
+  routes:
+    - kind: Rule
+      match: "Host(`links.pxldi.de`)"
+      services:
+        - name: karakeep
+          port: 3000

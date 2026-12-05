@@ -93,7 +93,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: ghcr.io/seanmorley15/adventurelog-backend:beta@sha256:bf3f1e2631ef3fc4e5f58cddf63ef1425bc7bdc110adca521e49ea2fb68d7250
+          image: ghcr.io/seanmorley15/adventurelog-backend:beta@sha256:1228e84626cf1560cd873da8377edeaf4382580e163ae6cf3754f8af3498e786
           imagePullPolicy: IfNotPresent
           env:
             - name: PGHOST

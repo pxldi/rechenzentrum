@@ -30,7 +30,7 @@ spec:
         # dance that lived here (and the branding-app secret with it) only
         # existed because the private pxldi-labs repo rejected the old PAT.
         - name: git-sync
-          image: alpine/git:2.45.2@sha256:16ad8e788e1d3b0c30f18da8dde5c0ace3b187445a62d8af893b003ca1e70592
+          image: alpine/git:v2.56.1@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
           restartPolicy: Always
           command:
             - sh

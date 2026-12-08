@@ -40,11 +40,16 @@ spec:
           type: RuntimeDefault
       # The subPath directories on romm-data must exist and belong to uid 1000
       # before they are mounted. Left to the kubelet, it creates them as root.
+      #
+      # The same goes for /run. Since 5.5 the image starts under s6-overlay,
+      # which refuses a /run that is neither owned by its uid nor sticky, and
+      # an emptyDir is root-owned without the sticky bit. A directory that uid
+      # 1000 creates inside the emptyDir passes, so no root container is needed.
       initContainers:
         - name: data-dirs
           image: ghcr.io/rommapp/romm:5.5.1@sha256:9cf791699654b73f94de5bb4d2433561023f2038738e9b484fe531a54980264b
           imagePullPolicy: IfNotPresent
-          command: ["mkdir", "-p", "/data/resources", "/data/assets", "/data/config"]
+          command: ["mkdir", "-p", "/data/resources", "/data/assets", "/data/config", "/s6/run"]
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -54,6 +59,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: s6
+              mountPath: /s6
           resources:
             requests:
               cpu: 10m
@@ -159,6 +166,9 @@ spec:
               mountPath: /etc/nginx/conf.d
             - name: tmp
               mountPath: /tmp
+            - name: s6
+              mountPath: /run
+              subPath: run
           # Every start migrates the database before gunicorn listens.
           startupProbe:
             httpGet:
@@ -204,6 +214,11 @@ spec:
         - name: nginx-conf
           emptyDir:
             sizeLimit: 1Mi
+        # s6-overlay's supervision tree. It used 620K in a test boot.
+        - name: s6
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
         # Uploads and the zip cache for multi-file downloads.
         - name: tmp
           emptyDir:

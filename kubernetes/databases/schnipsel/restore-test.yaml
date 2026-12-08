@@ -69,11 +69,9 @@ spec:
   # 03:00. The databases are staggered so their restores do not share
   # the uplink. 12:15 follows the last of them.
   schedule: "15 12 * * 3"
-  # Suspended until the schnipsel Deployment exists and has written data.
-  # verify.sh fails on a live database with no rows, so an empty cluster would
-  # raise RestoreTestFailed. Unsuspend in the PR that adds the Deployment.
-  # RestoreTestNeverSucceeded still fires 8 days after this CronJob is created.
-  suspend: true
+  # The Deployment's first start writes schema_migrations, so the database has
+  # rows before the first Wednesday run.
+  suspend: false
   timeZone: Europe/Berlin
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1

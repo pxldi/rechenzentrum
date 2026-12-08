@@ -18,6 +18,23 @@ spec:
       middlewares:
         - name: internal-only
           namespace: traefik
+        - name: schnipsel-rate-limit
       services:
         - name: schnipsel
           port: 8080
+---
+# The schnipsel security review (finding 18) asks for a request rate limit at
+# the proxy, because the server only sees the proxy's address. This one covers
+# the whole host, /auth/, /oauth/ and /mcp included. Per client address, which
+# Traefik sees since externalTrafficPolicy became Local. The limit is
+# authentik's, far above one board load with its covers.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: schnipsel-rate-limit
+  namespace: schnipsel
+spec:
+  rateLimit:
+    average: 50
+    period: 1s
+    burst: 100

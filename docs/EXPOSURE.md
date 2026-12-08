@@ -245,7 +245,7 @@ is on Tailscale" is not an answer on its own.
 | nextcloud | `cloud.pxldi.de` | tunnel | nextcloud-headers |
 | forgejo | `git.pxldi.de` | LAN/tailnet | internal-only |
 | romm | `games.pxldi.de` | LAN/tailnet | internal-only |
-| schnipsel | `schnipsel.pxldi.de` | LAN/tailnet | internal-only |
+| schnipsel | `schnipsel.pxldi.de` | LAN/tailnet | internal-only,schnipsel-rate-limit |
 | gotify | `gotify.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
 | observability | `grafana.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | opengym | `gym.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |

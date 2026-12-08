@@ -215,6 +215,10 @@
     "kind": "Cluster",
     "spec_sha256": "74f9c90da4eed5e54817ddd098c7cc613a0a53e6ecf479309065b0e1af67e64f"
   },
+  "postgresql.cnpg.io/v1/Cluster/schnipsel/schnipsel-postgresql": {
+    "kind": "Cluster",
+    "spec_sha256": "3d313a0e8355ff287b7fca58377424e68dd5d6602fc2662073be15281bc0b21c"
+  },
   "postgresql.cnpg.io/v1/Cluster/tandoor/tandoor-postgresql": {
     "kind": "Cluster",
     "spec_sha256": "b9c190945d44f2db29f31d752bacf2ff25660f8462afce0fd80a7833f71fc58c"
@@ -313,6 +317,9 @@
     "kind": "Namespace"
   },
   "v1/Namespace//romm": {
+    "kind": "Namespace"
+  },
+  "v1/Namespace//schnipsel": {
     "kind": "Namespace"
   },
   "v1/Namespace//scrutiny": {

@@ -1,0 +1,23 @@
+---
+# Base backup once a week, on Sunday; WAL streams continuously between them,
+# so any point in the 30-day window can still be recovered, and the Wednesday
+# restore test replays three days of WAL. Same shape as the other clusters
+# (see planka/scheduledbackup.yaml for why weekly).
+#
+# 01:15 is the free slot in the Sunday stagger (00:00 to 01:45, one cluster
+# every 15 minutes), clear of velero's 02:00 window.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: schnipsel-postgresql-weekly
+  namespace: schnipsel
+spec:
+  # Six fields, not five: CNPG's cron includes a leading seconds specifier.
+  schedule: "0 15 1 * * 0"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: schnipsel-postgresql
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

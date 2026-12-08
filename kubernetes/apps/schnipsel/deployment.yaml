@@ -45,7 +45,9 @@ spec:
               containerPort: 8080
           env:
             - name: PUBLIC_URL
-              value: https://schnipsel.pxldi.de
+              value: https://todo.pxldi.de
+            - name: MCP_PUBLIC_URL
+              value: https://schnipsel-mcp.pxldi.de
             - name: OIDC_ISSUER
               value: https://auth.pxldi.de/application/o/schnipsel/
             - name: OIDC_CLIENT_ID

@@ -206,12 +206,6 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
       - "[STATUS] < 500"
-  - name: Planka
-    group: house
-    url: http://planka.planka.svc.cluster.local:1337/
-    <<: *house
-    conditions:
-      - "[STATUS] == 200"
   - name: schnipsel
     group: house
     url: http://schnipsel.schnipsel.svc.cluster.local:8080/healthz

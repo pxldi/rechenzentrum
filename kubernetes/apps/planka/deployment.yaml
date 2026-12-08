@@ -8,7 +8,10 @@ metadata:
   labels:
     app: planka
 spec:
-  replicas: 1
+  # Parked since the move to schnipsel on 2026-12-08, which now serves
+  # todo.pxldi.de. The database and planka-data stay for a week as the way
+  # back, then Planka is removed in its own PR.
+  replicas: 0
   # planka-data is RWO on the one node, and every start runs the database
   # migrations, so two pods must never run at once.
   strategy:

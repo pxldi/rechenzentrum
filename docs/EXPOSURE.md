@@ -13,7 +13,7 @@ proxied CNAMEs and the mail records.
 
 Public through the Cloudflare Tunnel (`infrastructure/networking/cloudflared`):
 `cloud.pxldi.de` (Nextcloud), `photos.pxldi.de` (Immich), `keep.pxldi.de`
-(Anchor), `links.pxldi.de` (Karakeep), `todo.pxldi.de` (Planka, behind forward-auth), the five claude.ai
+(Anchor), `links.pxldi.de` (Karakeep), `todo.pxldi.de` (schnipsel, its own OIDC login), the six claude.ai
 connectors (`*-mcp.pxldi.de`), and `auth.pxldi.de` and `branding.pxldi.de` so
 authentik logins work from outside. `covers.pxldi.de` (discord-presence) serves
 only `/c/<random id>.jpg`, the cover of the track playing, so Discord's image
@@ -36,9 +36,10 @@ Transform Rule below.
 Client-sent `X-Forwarded-Host` and `X-Forwarded-Uri` do not change what
 forward-auth decides on the tunnel, although `authentik-forward-auth` has
 `trustForwardHeader: true` and the entrypoint trusts the pod range. Tested on
-2026-11-27 against `todo.pxldi.de` through Cloudflare: with
-`X-Forwarded-Host: snacky.pxldi.de` and `X-Forwarded-Uri: /evil`, authentik
-still chose Planka's provider and the original path. Only cloudflared reaches
+2026-11-27 against `todo.pxldi.de` through Cloudflare, when Planka served it
+behind forward-auth: with `X-Forwarded-Host: snacky.pxldi.de` and
+`X-Forwarded-Uri: /evil`, authentik still chose Planka's provider and the
+original path. No tunnel route carries forward-auth since 2026-12-08. Only cloudflared reaches
 the entrypoint since the Traefik NetworkPolicy.
 
 On the tunnel, authentik's flood guard is keyed on `Cf-Connecting-Ip`
@@ -64,7 +65,7 @@ this order (Cloudflare dashboard, Security, WAF, Custom rules):
    path containing `/api/` from any source. Verified that day: a dispatched
    plan on main reached authentik and reported no changes.
 2. `claude.ai connectors` skips the rest for Anthropic's range
-   (`160.79.104.0/21`) on the five `*-mcp` hosts and on `auth.pxldi.de`
+   (`160.79.104.0/21`) on the six `*-mcp` hosts and on `auth.pxldi.de`
    paths under `/application/o/` (token and discovery).
 3. `discord covers` skips the country block for `covers.pxldi.de` paths
    under `/c/`. Discord's image proxy fetches from data centers outside AT,
@@ -118,9 +119,6 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   tunnel, so a phone off the tailnet cannot reach it; binding it to `tunnel`
   would need a `snacky-tunnel` route and a hostname in the tunnel config. The
   MCP port has no route.
-- **Planka** (`todo.pxldi.de`) is Authentik-only, through the tunnel, for the
-  two people on the game projects, and binds the `survivorlike-viewers` group. Planka keeps its own accounts
-  behind the gate, because its free edition has no OIDC since 2.2.0.
 - **Forgejo** (`git.pxldi.de`) is LAN/tailnet only, with no forward-auth. Git
   clients and Actions runners cannot follow a login redirect, so Forgejo keeps
   its own login behind `internal-only`. Do not open it to the internet while
@@ -153,12 +151,20 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   OIDC login against authentik is the only way in. `romm-admins` log in as
   admins and `romm-users` as users; anyone else is refused by authentik's
   binding and again by RomM.
-- **schnipsel** (`schnipsel.pxldi.de`) is LAN/tailnet only, with no
-  forward-auth, the same shape: its API clients (wusel, the MCP server) send
-  bearer tokens. It logs people in with its own OIDC client against authentik,
-  bound to `survivorlike-viewers`. The authentik provider also accepts the
-  `todo.pxldi.de` callback for the cutover, but that host still routes to
-  Planka.
+- **schnipsel** (`todo.pxldi.de`) is public through the tunnel since
+  2026-12-08, for the two people on the game projects, one of whom works
+  outside the house. It replaced Planka there. No forward-auth, the same
+  shape as Karakeep: its API clients (wusel, the MCP server) send bearer
+  tokens. Its own OIDC login against authentik is the gate, bound to
+  `survivorlike-viewers`. Every schnipsel route has a rate limit, keyed on
+  `Cf-Connecting-Ip` on the tunnel, as its security review asks. `/mcp` is
+  not routed on the tunnel for this host. `/oauth/` is, because the
+  authorization endpoint and the consent page are always on `PUBLIC_URL`.
+  The MCP endpoint is on `schnipsel-mcp.pxldi.de` (`MCP_PUBLIC_URL`), with
+  only `/mcp`, `/.well-known/` and `/oauth/` routed, and only from
+  Anthropic's range and the house, like the other connectors.
+  `schnipsel.pxldi.de` stays LAN/tailnet only for API clients; a browser
+  login there fails because the callback goes to `todo.pxldi.de`.
 - **Schall's API route** (`schall.pxldi.de` with a Bearer header) stays public so
   a client that cannot follow a login redirect works away from home. Schall
   validates the token and answers 401 to anything it did not mint. No proxy key
@@ -245,7 +251,9 @@ is on Tailscale" is not an answer on its own.
 | nextcloud | `cloud.pxldi.de` | tunnel | nextcloud-headers |
 | forgejo | `git.pxldi.de` | LAN/tailnet | internal-only |
 | romm | `games.pxldi.de` | LAN/tailnet | internal-only |
-| schnipsel | `schnipsel.pxldi.de` | LAN/tailnet | internal-only,schnipsel-rate-limit |
+| schnipsel | `schnipsel.pxldi.de` `todo.pxldi.de` | LAN/tailnet | internal-only,schnipsel-rate-limit |
+| schnipsel | `schnipsel-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`) \|\| PathPrefix(`/oauth/`))` | Anthropic range and house | anthropic-and-house,schnipsel-rate-limit |
+| schnipsel | `schnipsel-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`) \|\| PathPrefix(`/oauth/`))` | tunnel, Anthropic range only | anthropic-tunnel,schnipsel-rate-limit-tunnel |
 | gotify | `gotify.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
 | observability | `grafana.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | opengym | `gym.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
@@ -279,8 +287,7 @@ is on Tailscale" is not an answer on its own.
 | media | `sonarr.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | chatops | `tandoor-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`))` | Anthropic range and house | anthropic-and-house |
 | chatops | `tandoor-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`))` | tunnel, Anthropic range only | anthropic-tunnel |
-| planka | `todo.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
-| planka | `todo.pxldi.de` | tunnel + Authentik | authentik-forward-auth |
+| schnipsel | `todo.pxldi.de` `!PathPrefix(`/mcp`)` | tunnel, app login via Authentik OIDC | schnipsel-rate-limit-tunnel |
 | traefik | `traefik.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | adventurelog | `travel-admin.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | adventurelog | `travel.pxldi.de` `(PathPrefix(`/media`) \|\| PathPrefix(`/static`) \|\| PathPrefix` | LAN/tailnet | internal-only,add-trailing-slash,adventurelog-headers |

@@ -1,0 +1,15 @@
+# Attachments (DATA_DIR). The cards themselves are in Postgres
+# (kubernetes/databases/schnipsel), which barman archives to B2. Velero copies
+# this volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: schnipsel-data
+  namespace: schnipsel
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 5Gi

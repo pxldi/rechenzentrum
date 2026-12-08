@@ -4,10 +4,11 @@ kind: Kustomization
 namespace: schnipsel
 resources:
   - secret.yaml
-  # deployment.yaml goes here once ghcr.io/pxldi/schnipsel has a tagged image:
-  # pod label app: schnipsel (the Service selects it), port named http on 8080,
-  # strategy Recreate, env from schnipsel-app. The same PR unsuspends the
-  # restore test in kubernetes/databases/schnipsel and adds a Gatus entry.
+  # Pull secret for ghcr.io/pxldi/schnipsel (private package): a read:packages
+  # token. Drop it once the package is public.
+  - ghcr-pull.yaml
+  - pvc.yaml
+  - deployment.yaml
   - service.yaml
   - ingress.yaml
 components:

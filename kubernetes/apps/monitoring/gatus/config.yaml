@@ -212,6 +212,12 @@ endpoints:
     <<: *house
     conditions:
       - "[STATUS] == 200"
+  - name: schnipsel
+    group: house
+    url: http://schnipsel.schnipsel.svc.cluster.local:8080/healthz
+    <<: *house
+    conditions:
+      - "[STATUS] == 200"
   - name: Anchor
     group: house
     url: http://anchor.anchor.svc.cluster.local:3000/api/health

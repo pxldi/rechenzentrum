@@ -158,7 +158,7 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   bearer tokens. It logs people in with its own OIDC client against authentik,
   bound to `survivorlike-viewers`. The authentik provider also accepts the
   `todo.pxldi.de` callback for the cutover, but that host still routes to
-  Planka. No Deployment yet, so the route answers 503 until one lands.
+  Planka.
 - **Schall's API route** (`schall.pxldi.de` with a Bearer header) stays public so
   a client that cannot follow a login redirect works away from home. Schall
   validates the token and answers 401 to anything it did not mint. No proxy key

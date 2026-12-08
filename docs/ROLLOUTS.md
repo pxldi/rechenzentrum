@@ -61,6 +61,7 @@ The Excalidraw pilot is configured separately; this table records the state befo
 | monitoring | Deployment/gatus | RollingUpdate | none | yes |
 | opengym | Deployment/opengym | Recreate | opengym-data, opengym-media | yes |
 | planka | Deployment/planka | Recreate | planka-data | yes |
+| schnipsel | Deployment/schnipsel | Recreate | schnipsel-data | yes |
 | snacky | Deployment/snacky | Recreate | snacky-data | yes |
 | wealthfolio | Deployment/wealthfolio | Recreate | wealthfolio-data | yes |
 | nextcloud | Deployment/nextcloud | Recreate | nextcloud-nextcloud, nextcloud-data-pvc | no |

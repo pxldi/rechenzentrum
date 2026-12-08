@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: schnipsel
-          image: ghcr.io/pxldi/schnipsel:0.2.0@sha256:5ce9f008c931a4e8b887a6c53e0e37d33aed1eadcdb5dd76ea091fb419a60dbb
+          image: ghcr.io/pxldi/schnipsel:0.3.0@sha256:96a567b42b0fb901b217db38c4a86f4ed6227d52d783b2871b0dc95af6eb0a77
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

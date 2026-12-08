@@ -7,7 +7,7 @@ terraform {
       # The provider is released per authentik server version. Hold it on the
       # server's minor series (kubernetes/infrastructure/authentik) and move
       # both in the same PR.
-      version = "~> 2026.8.0"
+      version = "~> 2026.11.0"
     }
   }
 

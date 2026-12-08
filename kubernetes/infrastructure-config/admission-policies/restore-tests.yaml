@@ -21,7 +21,7 @@
 #                    new one), no hooks, never overwriting what exists
 #   delete           only those names (RBAC says the same)
 #
-# It matches nothing but requests from the seven test ServiceAccounts. A runner
+# It matches nothing but requests from the nine test ServiceAccounts. A runner
 # left out of the list is held by RBAC alone; planka, forgejo and anchor were,
 # from their restore tests' creation until 2026-11-27.
 # tests/test_restore_tests.py fails when a database test's runner is missing.
@@ -52,6 +52,7 @@ spec:
           'system:serviceaccount:forgejo:restore-test-runner',
           'system:serviceaccount:anchor:restore-test-runner',
           'system:serviceaccount:romm:restore-test-runner',
+          'system:serviceaccount:schnipsel:restore-test-runner',
           'system:serviceaccount:velero-restore-test:restore-test']
   variables:
     - name: isCluster

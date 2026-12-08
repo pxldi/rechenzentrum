@@ -12,4 +12,5 @@ resources:
   - database-forgejo.yaml
   - database-anchor.yaml
   - database-romm.yaml
+  - database-schnipsel.yaml
   - namespaces.yaml

@@ -204,9 +204,9 @@ resource "authentik_policy_binding" "forward_auth_users" {
 # account.
 #
 # Planka is for the two people who work on the game. Its group is the only one
-# bound to it, so rechenzentrum-users does not open it, and the group opens
-# nothing else. The name is from the asset viewer it was made for, removed on
-# 2026-11-27. Members are managed here, like rechenzentrum-users.
+# bound to it, so rechenzentrum-users does not open it. The group also opens
+# schnipsel, Planka's replacement (oidc-apps.tf), and nothing else. The name is
+# from the asset viewer it was made for, removed on 2026-11-27. Members are managed here, like rechenzentrum-users.
 # To add someone: create the account in authentik first (with MFA), then add a
 # data "authentik_user" block for the username and its id to the list. A
 # username that does not exist yet fails the plan.

@@ -623,3 +623,67 @@ resource "authentik_group" "aurral_admins" {
   is_superuser = false
   users        = [data.authentik_user.pxldi.id]
 }
+
+# --- schnipsel ---
+#
+# The kanban that replaces Planka (kubernetes/apps/schnipsel). It logs people
+# in through this provider itself, with no forward-auth in front, because its
+# API clients send bearer tokens. It is reached at schnipsel.<domain> now and
+# at todo.<domain> after the cutover, so both callbacks are registered. The
+# secret is set here rather than generated, because schnipsel reads it from
+# schnipsel-app (SOPS); the workflow passes the SCHNIPSEL_OIDC_CLIENT_SECRET
+# repository secret.
+resource "authentik_provider_oauth2" "schnipsel" {
+  name          = "schnipsel"
+  client_id     = "WRJuTmjL2t1eSyhhuXkYbFyY8gqtJLE3gsG20U76"
+  client_type   = "confidential"
+  client_secret = var.schnipsel_oidc_client_secret
+
+  authorization_flow  = data.authentik_flow.default-authorization-flow.id
+  invalidation_flow   = data.authentik_flow.default-invalidation-flow.id
+  authentication_flow = authentik_flow.authentication.uuid
+
+  # The app reads the per-application discovery document and verifies the
+  # id_token against its JWKS, so RS256.
+  issuer_mode                = "per_provider"
+  signing_key                = data.authentik_certificate_key_pair.jwt.id
+  include_claims_in_id_token = true
+
+  grant_types = ["authorization_code", "refresh_token"]
+
+  allowed_redirect_uris = [
+    {
+      matching_mode     = "strict"
+      redirect_uri_type = "authorization"
+      url               = "https://schnipsel.${var.domain}/auth/callback"
+    },
+    {
+      matching_mode     = "strict"
+      redirect_uri_type = "authorization"
+      url               = "https://todo.${var.domain}/auth/callback"
+    },
+  ]
+
+  property_mappings = [
+    for m in data.authentik_property_mapping_provider_scope.oidc : m.id
+  ]
+}
+
+resource "authentik_application" "schnipsel" {
+  name = "schnipsel"
+  # The slug is the issuer: https://auth.<domain>/application/o/schnipsel/.
+  slug              = "schnipsel"
+  protocol_provider = authentik_provider_oauth2.schnipsel.id
+  meta_launch_url   = "https://schnipsel.${var.domain}"
+  meta_description  = "Kanban"
+  meta_icon         = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/planka.png"
+  open_in_new_tab   = true
+}
+
+# The same two people as Planka. The group and its members are in
+# forward-auth-apps.tf.
+resource "authentik_policy_binding" "schnipsel_users" {
+  target = authentik_application.schnipsel.uuid
+  group  = authentik_group.survivorlike_viewers.id
+  order  = 0
+}

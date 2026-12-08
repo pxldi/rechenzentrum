@@ -22,6 +22,7 @@ resources:
   - paperless-ngx.yaml
   - planka.yaml
   - romm.yaml
+  - schnipsel.yaml
   - slskd.yaml
   - snacky.yaml
   - survivorlike-bench.yaml

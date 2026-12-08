@@ -153,6 +153,12 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   OIDC login against authentik is the only way in. `romm-admins` log in as
   admins and `romm-users` as users; anyone else is refused by authentik's
   binding and again by RomM.
+- **schnipsel** (`schnipsel.pxldi.de`) is LAN/tailnet only, with no
+  forward-auth, the same shape: its API clients (wusel, the MCP server) send
+  bearer tokens. It logs people in with its own OIDC client against authentik,
+  bound to `survivorlike-viewers`. The authentik provider also accepts the
+  `todo.pxldi.de` callback for the cutover, but that host still routes to
+  Planka. No Deployment yet, so the route answers 503 until one lands.
 - **Schall's API route** (`schall.pxldi.de` with a Bearer header) stays public so
   a client that cannot follow a login redirect works away from home. Schall
   validates the token and answers 401 to anything it did not mint. No proxy key
@@ -239,6 +245,7 @@ is on Tailscale" is not an answer on its own.
 | nextcloud | `cloud.pxldi.de` | tunnel | nextcloud-headers |
 | forgejo | `git.pxldi.de` | LAN/tailnet | internal-only |
 | romm | `games.pxldi.de` | LAN/tailnet | internal-only |
+| schnipsel | `schnipsel.pxldi.de` | LAN/tailnet | internal-only |
 | gotify | `gotify.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
 | observability | `grafana.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | opengym | `gym.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |

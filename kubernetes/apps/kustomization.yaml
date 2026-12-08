@@ -29,5 +29,6 @@ resources:
   - anchor
   - audiobookshelf
   - romm
+  - schnipsel
   - scrutiny
   - scrutiny-collector

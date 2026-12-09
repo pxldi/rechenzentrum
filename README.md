@@ -46,3 +46,7 @@ Terraform state and kubeconfigs are excluded.
 - [Host power settings](docs/QUIET_MODE.md)
 - [Survivorlike benches on the node](docs/SURVIVORLIKE_BENCH.md)
 - [Masterplan and open work](docs/MASTERPLAN.md)
+
+## License
+
+[MIT](LICENSE).

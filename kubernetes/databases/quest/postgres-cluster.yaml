@@ -1,0 +1,86 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: quest-postgresql
+  namespace: quest
+spec:
+  # barman backs this database up to rechenzentrum-cnpg (objectstore.yaml).
+  # A Velero file copy of a live pgdata is only crash-consistent, so Velero
+  # skips these volumes. Velero reads the annotation on the pod, hence
+  # inheritedMetadata.
+  inheritedMetadata:
+    annotations:
+      backup.velero.io/backup-volumes-excludes: pgdata,pg-wal,shm,scratch-data,plugins
+  # Backups. Without this the cluster has no archive at all — see
+  # objectstore.yaml for where it writes and how long it keeps it.
+  #
+  # isWALArchiver: exactly one plugin may own archive_command. This is the only
+  # plugin here, so it is the one.
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: quest-postgresql-backup
+        # Pinned rather than defaulted. On a restore you point a new Cluster
+        # at this same store with recovery serverName set to this value, while
+        # the new cluster archives under a different one — leaving them equal
+        # has the recovered cluster overwrite the history it restored from.
+        serverName: quest-postgresql
+
+  instances: 1
+  # The same image as schnipsel-postgresql: the import needs a destination
+  # major at or above the source's, and the restore test pins this tag too.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11@sha256:70664ebcfa1100361b5bdc28bbf06fdbe08db2dc4ad7bd14de33c5e05fe8ea8e
+
+  postgresql:
+    shared_preload_libraries: []
+
+  # schnipsel was renamed to quest in 0.4.0. This cluster starts as a logical
+  # copy of schnipsel-postgresql: pg_dump of the schnipsel database, restored
+  # into quest with --no-owner --role=quest, so every object belongs to quest.
+  # The import runs once, when the cluster is created; later changes here do
+  # nothing to the data. schnipsel's Deployment must be at 0 before this
+  # cluster exists, or writes after the dump are lost (docs/BACKUPS.md, "The
+  # schnipsel to quest move").
+  bootstrap:
+    initdb:
+      database: quest
+      owner: quest
+      secret:
+        name: quest-credentials
+      import:
+        type: microservice
+        databases:
+          - schnipsel
+        source:
+          externalCluster: schnipsel
+
+  # Used by the import only. The owner of the source database can dump all of
+  # it. The removal of schnipsel takes this entry and its secret out; it has no
+  # effect once the cluster exists.
+  externalClusters:
+    - name: schnipsel
+      connectionParameters:
+        host: schnipsel-postgresql-rw.schnipsel.svc
+        user: schnipsel
+        dbname: schnipsel
+        sslmode: require
+      password:
+        name: schnipsel-source-credentials
+        key: password
+
+  # Requests only. A memory limit on Postgres converts a spike into an OOM kill
+  # in the middle of a transaction; an honest request instead makes a runaway
+  # the most-over-request pod on the node, which is what eviction ranks on.
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+  storage:
+    storageClass: local-ssd
+    size: 10Gi
+
+  walStorage:
+    storageClass: local-ssd
+    size: 5Gi

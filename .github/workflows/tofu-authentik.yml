@@ -88,11 +88,12 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: ${{ secrets.B2_ENDPOINT_URL }}
           # Same values as OAUTH_CLIENT_SECRET in karakeep's SOPS secret and
-          # OIDC_CLIENT_SECRET in romm-app and schnipsel-app. Both sides of
+          # OIDC_CLIENT_SECRET in romm-app and quest-app. Both sides of
           # each have to be changed together or that app's OIDC login breaks.
+          # quest's repository secret still has schnipsel's name.
           TF_VAR_karakeep_oidc_client_secret: ${{ secrets.KARAKEEP_OIDC_CLIENT_SECRET }}
           TF_VAR_romm_oidc_client_secret: ${{ secrets.ROMM_OIDC_CLIENT_SECRET }}
-          TF_VAR_schnipsel_oidc_client_secret: ${{ secrets.SCHNIPSEL_OIDC_CLIENT_SECRET }}
+          TF_VAR_quest_oidc_client_secret: ${{ secrets.SCHNIPSEL_OIDC_CLIENT_SECRET }}
 
   apply:
     name: Apply
@@ -127,8 +128,9 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: ${{ secrets.B2_ENDPOINT_URL }}
           # Same values as OAUTH_CLIENT_SECRET in karakeep's SOPS secret and
-          # OIDC_CLIENT_SECRET in romm-app and schnipsel-app. Both sides of
+          # OIDC_CLIENT_SECRET in romm-app and quest-app. Both sides of
           # each have to be changed together or that app's OIDC login breaks.
+          # quest's repository secret still has schnipsel's name.
           TF_VAR_karakeep_oidc_client_secret: ${{ secrets.KARAKEEP_OIDC_CLIENT_SECRET }}
           TF_VAR_romm_oidc_client_secret: ${{ secrets.ROMM_OIDC_CLIENT_SECRET }}
-          TF_VAR_schnipsel_oidc_client_secret: ${{ secrets.SCHNIPSEL_OIDC_CLIENT_SECRET }}
+          TF_VAR_quest_oidc_client_secret: ${{ secrets.SCHNIPSEL_OIDC_CLIENT_SECRET }}

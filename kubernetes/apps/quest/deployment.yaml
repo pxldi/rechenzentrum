@@ -1,0 +1,159 @@
+# quest (called schnipsel up to 0.3.2): the kanban that replaced Planka. Cards
+# live in Postgres (kubernetes/databases/quest), attachments on quest-data.
+# Login is its own OIDC client against authentik
+# (terraform/authentik/oidc-apps.tf). 0.4.0 renamed no environment variable.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quest
+  namespace: quest
+  labels:
+    app: quest
+spec:
+  replicas: 1
+  # quest-data is RWO on the one node, and the live-event bus is in-process,
+  # so two pods must never run at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: quest
+  template:
+    metadata:
+      labels:
+        app: quest
+      annotations:
+        backup.velero.io/backup-volumes: data
+    spec:
+      automountServiceAccountToken: false
+      # The package on ghcr.io is private while the repository is.
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # One-time copy of schnipsel's attachments, before quest serves a
+        # request. The marker makes every later start skip it, so a restart
+        # never brings back a file quest has deleted. schnipsel must be at 0
+        # while it runs (docs/BACKUPS.md, "The schnipsel to quest move").
+        # Goes with schnipsel's removal, together with the schnipsel-data
+        # volume below.
+        - name: copy-schnipsel-data
+          image: busybox:1.38@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              if [ -e /data/.copied-from-schnipsel ]; then
+                echo "attachments were copied before, skipping"
+                exit 0
+              fi
+              cp -a /schnipsel/. /data/
+              touch /data/.copied-from-schnipsel
+              echo "copied: $(find /data -type f | wc -l) files"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: schnipsel-data
+              mountPath: /schnipsel
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      containers:
+        - name: quest
+          # PLACEHOLDER digest: replace with the digest of the 0.4.0 build
+          # before this merges. Read it from the registry:
+          # gh api /users/pxldi/packages/container/quest/versions
+          image: ghcr.io/pxldi/quest:0.4.0@sha256:cdae69ab0e05822fe1965d09207e6b00de69fae295bb7a7d0c6064bf29ccc38f
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PUBLIC_URL
+              value: https://todo.pxldi.de
+            # The MCP host. ingress.yaml routes it and the old
+            # schnipsel-mcp.pxldi.de; the server builds its OAuth metadata
+            # for this one.
+            - name: MCP_PUBLIC_URL
+              value: https://todo-mcp.pxldi.de
+            # The application slug is the issuer.
+            - name: OIDC_ISSUER
+              value: https://auth.pxldi.de/application/o/quest/
+            - name: OIDC_CLIENT_ID
+              value: WRJuTmjL2t1eSyhhuXkYbFyY8gqtJLE3gsG20U76
+            - name: OIDC_ALLOWED_GROUP
+              value: survivorlike-viewers
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: quest-app
+                  key: DATABASE_URL
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: quest-app
+                  key: OIDC_CLIENT_SECRET
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          # Every start applies the database migrations before the port opens.
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: quest-data
+        - name: schnipsel-data
+          persistentVolumeClaim:
+            claimName: schnipsel-data-source
+            readOnly: true
+        - name: tmp
+          emptyDir: {}

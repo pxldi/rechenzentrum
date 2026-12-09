@@ -13,4 +13,5 @@ resources:
   - database-anchor.yaml
   - database-romm.yaml
   - database-schnipsel.yaml
+  - database-quest.yaml
   - namespaces.yaml

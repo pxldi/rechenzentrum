@@ -23,6 +23,7 @@ CASES = {
     "anchor": ("postgres-cluster.yaml", "secret.yaml"),
     "romm": ("postgres-cluster.yaml", "secret.yaml"),
     "schnipsel": ("postgres-cluster.yaml", "secret.yaml"),
+    "quest": ("postgres-cluster.yaml", "secret.yaml"),
 }
 
 

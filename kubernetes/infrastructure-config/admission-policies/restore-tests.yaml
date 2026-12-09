@@ -53,6 +53,7 @@ spec:
           'system:serviceaccount:anchor:restore-test-runner',
           'system:serviceaccount:romm:restore-test-runner',
           'system:serviceaccount:schnipsel:restore-test-runner',
+          'system:serviceaccount:quest:restore-test-runner',
           'system:serviceaccount:velero-restore-test:restore-test']
   variables:
     - name: isCluster

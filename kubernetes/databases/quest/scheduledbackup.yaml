@@ -1,0 +1,24 @@
+---
+# Base backup once a week; WAL streams continuously between them, so any point
+# in the 30-day window can still be recovered. Same shape as the other clusters
+# (see planka/scheduledbackup.yaml for why weekly).
+#
+# The Sunday stagger (00:00 to 01:45, one cluster every 15 minutes) is full,
+# and 02:00 is velero's. Saturday 23:45 is clear of both. immediate takes the
+# first base backup right after the import, so the archive holds the imported
+# data from the start.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: quest-postgresql-weekly
+  namespace: quest
+spec:
+  # Six fields, not five: CNPG's cron includes a leading seconds specifier.
+  schedule: "0 45 23 * * 6"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: quest-postgresql
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

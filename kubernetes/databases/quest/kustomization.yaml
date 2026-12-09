@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: quest
+resources:
+  - postgres-cluster.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml
+  - cnpg-b2-credentials-secret.yaml
+  - networkpolicy.yaml
+  - restore-test.yaml
+  - secret.yaml
+  # The schnipsel owner's password, for the one-time import. Goes with
+  # schnipsel's removal.
+  - schnipsel-source-credentials.yaml
+components:
+  - ../../../components/cnpg-restore-test

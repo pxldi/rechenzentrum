@@ -1,0 +1,34 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: database-quest
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./kubernetes/databases/quest
+  prune: true
+  timeout: 15m
+  # quest-postgresql is bootstrapped by importing schnipsel-postgresql. The
+  # namespace has to exist, and database-schnipsel carries the ingress rule
+  # that lets the import reach the source.
+  dependsOn:
+    - name: infrastructure
+    - name: infrastructure-config
+    - name: namespaces
+    - name: database-schnipsel
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: quest-postgresql
+      namespace: quest
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')

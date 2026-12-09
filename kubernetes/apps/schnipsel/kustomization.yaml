@@ -10,7 +10,6 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - service.yaml
-  - ingress.yaml
 components:
   # Egress. The app reaches schnipsel-postgresql-rw in this namespace. OIDC
   # goes to authentik by its public name, which resolves to the node or to the

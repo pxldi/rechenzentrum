@@ -1,0 +1,45 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: quest
+resources:
+  - secret.yaml
+  # Pull secret for ghcr.io/pxldi/quest (private package): a read:packages
+  # token. Drop it once the package is public.
+  - ghcr-pull.yaml
+  - pvc.yaml
+  # schnipsel's attachments, read once by the copy init container. Goes with
+  # schnipsel's removal.
+  - schnipsel-data-source.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - networkpolicy-import.yaml
+components:
+  # Egress. The app reaches quest-postgresql-rw in this namespace. OIDC goes
+  # to authentik by its public name, which resolves to the node or to the
+  # internet depending on the upstream (hence both the ingress and internet
+  # rules). The internet rule is also for the barman sidecar in the Postgres
+  # pod, which ships WAL and base backups to B2. allow-egress-to-apiserver is
+  # for the CNPG instance manager.
+  - ../../../components/default-deny-egress
+  - ../../../components/allow-dns
+  - ../../../components/allow-intra-namespace-egress
+  - ../../../components/allow-internet-egress
+  - ../../../components/allow-egress-to-ingress
+  - ../../../components/allow-egress-to-apiserver
+  - ../../infrastructure-config/networkpolicies/default-deny-ingress
+  - ../../infrastructure-config/networkpolicies/allow-intra-namespace
+  - ../../infrastructure-config/networkpolicies/allow-from-traefik
+  - ../../infrastructure-config/networkpolicies/allow-from-monitoring
+
+# Resource metadata only: preserve existing Service/Deployment selectors and pod templates.
+labels:
+  - pairs:
+      app.kubernetes.io/name: quest
+      app.kubernetes.io/instance: quest
+      app.kubernetes.io/component: application
+      app.kubernetes.io/part-of: rechenzentrum
+      app.kubernetes.io/managed-by: flux
+    includeSelectors: false
+    includeTemplates: false

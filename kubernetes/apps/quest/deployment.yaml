@@ -81,7 +81,7 @@ spec:
           # PLACEHOLDER digest: replace with the digest of the 0.4.0 build
           # before this merges. Read it from the registry:
           # gh api /users/pxldi/packages/container/quest/versions
-          image: ghcr.io/pxldi/quest:0.4.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          image: ghcr.io/pxldi/quest:0.4.0@sha256:cdae69ab0e05822fe1965d09207e6b00de69fae295bb7a7d0c6064bf29ccc38f
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

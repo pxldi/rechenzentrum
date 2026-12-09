@@ -48,7 +48,8 @@ default-deny egress are `home-assistant` and the infrastructure ones:
 | `obsidian-sync` | nothing | CouchDB, single node, clients connect inbound |
 | `anchor` | own namespace, internet, Traefik, API server | Postgres here; barman ships WAL to B2; OIDC to authentik by its public name |
 | `romm` | own namespace, internet, Traefik, API server | Postgres here; barman ships WAL to B2; IGDB, ScreenScraper and other metadata sources; OIDC to authentik by its public name |
-| `schnipsel` | own namespace, internet, Traefik, API server | Postgres here; barman ships WAL to B2; OIDC to authentik by its public name |
+| `schnipsel` | own namespace, internet, Traefik, API server | Parked at 0 since the rename to quest; its Postgres takes the quest import on 5432 |
+| `quest` | own namespace, internet, Traefik, API server, `schnipsel` Postgres on 5432 | Postgres here; barman ships WAL to B2; OIDC to authentik by its public name; the Postgres pods reach schnipsel's for the one-time import until schnipsel is removed |
 | `audiobookshelf` | internet, Traefik | Book metadata, podcast feeds and covers; OIDC to authentik by its public name |
 | `scrutiny` | `gotify` | Disk warnings; InfluxDB is in the same pod |
 | `scrutiny-collector` | `scrutiny` | Posts SMART results to the API |

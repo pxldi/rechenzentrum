@@ -1,0 +1,16 @@
+# Attachments (DATA_DIR). The cards themselves are in Postgres
+# (kubernetes/databases/quest), which barman archives to B2. Velero copies
+# this volume. Its first content is a copy of schnipsel-data, made by the
+# Deployment's copy-schnipsel-data init container.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: quest-data
+  namespace: quest
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 5Gi

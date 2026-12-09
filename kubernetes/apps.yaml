@@ -33,6 +33,7 @@ spec:
     - name: database-anchor
     - name: database-romm
     - name: database-schnipsel
+    - name: database-quest
   decryption:
     provider: sops
     secretRef:

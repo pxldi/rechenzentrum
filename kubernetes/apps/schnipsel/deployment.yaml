@@ -9,7 +9,11 @@ metadata:
   labels:
     app: schnipsel
 spec:
-  replicas: 1
+  # Parked since the rename to quest (kubernetes/apps/quest), which serves
+  # todo.pxldi.de now with a copy of this data. It stays at 0, with its
+  # database and schnipsel-data, until quest is confirmed; then it is removed
+  # in its own change. Its routes moved to quest.
+  replicas: 0
   # schnipsel-data is RWO on the one node, and the live-event bus is
   # in-process, so two pods must never run at once.
   strategy:

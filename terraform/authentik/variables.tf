@@ -29,8 +29,8 @@ variable "romm_oidc_client_secret" {
   sensitive   = true
 }
 
-variable "schnipsel_oidc_client_secret" {
-  description = "OIDC client secret shared between the authentik provider and schnipsel's SOPS secret (schnipsel-app). Set via TF_VAR_schnipsel_oidc_client_secret."
+variable "quest_oidc_client_secret" {
+  description = "OIDC client secret shared between the authentik provider and quest's SOPS secret (quest-app). Set via TF_VAR_quest_oidc_client_secret."
   type        = string
   sensitive   = true
 }

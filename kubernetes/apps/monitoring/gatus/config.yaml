@@ -206,9 +206,9 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
       - "[STATUS] < 500"
-  - name: schnipsel
+  - name: quest
     group: house
-    url: http://schnipsel.schnipsel.svc.cluster.local:8080/healthz
+    url: http://quest.quest.svc.cluster.local:8080/healthz
     <<: *house
     conditions:
       - "[STATUS] == 200"

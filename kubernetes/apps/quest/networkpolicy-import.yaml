@@ -1,0 +1,30 @@
+---
+# quest-postgresql was bootstrapped by importing schnipsel-postgresql
+# (databases/quest/postgres-cluster.yaml). The import runs before this
+# namespace has any egress policy, because apps waits for database-quest. This
+# rule keeps the path open under default-deny-egress if the import ever has to
+# run again. 5432 is the instance pod's own port, which an egress rule sees
+# after the Service rewrite. The ingress twin is in
+# databases/schnipsel/networkpolicy.yaml. Goes with schnipsel's removal.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-import-from-schnipsel
+  namespace: quest
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: quest-postgresql
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: schnipsel
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: schnipsel-postgresql
+      ports:
+        - protocol: TCP
+          port: 5432
+  policyTypes:
+    - Egress

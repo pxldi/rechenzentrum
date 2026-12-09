@@ -15,3 +15,31 @@ spec:
               kubernetes.io/metadata.name: cnpg-system
   policyTypes:
     - Ingress
+---
+# quest-postgresql is bootstrapped by importing this database
+# (databases/quest/postgres-cluster.yaml): its import pod runs pg_dump against
+# schnipsel-postgresql-rw. The namespace's default-deny-ingress would refuse
+# it. database-quest depends on database-schnipsel, so this rule exists before
+# the import pod starts. Goes with schnipsel's removal.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-import-to-quest
+  namespace: schnipsel
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: schnipsel-postgresql
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: quest
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: quest-postgresql
+      ports:
+        - protocol: TCP
+          port: 5432
+  policyTypes:
+    - Ingress

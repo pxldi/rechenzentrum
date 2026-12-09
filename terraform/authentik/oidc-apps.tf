@@ -624,20 +624,25 @@ resource "authentik_group" "aurral_admins" {
   users        = [data.authentik_user.pxldi.id]
 }
 
-# --- schnipsel ---
+# --- quest ---
 #
-# The kanban that replaces Planka (kubernetes/apps/schnipsel). It logs people
-# in through this provider itself, with no forward-auth in front, because its
-# API clients send bearer tokens. It is reached at schnipsel.<domain> now and
-# at todo.<domain> after the cutover, so both callbacks are registered. The
-# secret is set here rather than generated, because schnipsel reads it from
-# schnipsel-app (SOPS); the workflow passes the SCHNIPSEL_OIDC_CLIENT_SECRET
-# repository secret.
-resource "authentik_provider_oauth2" "schnipsel" {
-  name          = "schnipsel"
+# The kanban that replaced Planka (kubernetes/apps/quest), called schnipsel up
+# to 0.3.2. It logs people in through this provider itself, with no
+# forward-auth in front, because its API clients send bearer tokens. People
+# open it at todo.<domain>; schnipsel.<domain> stays a house-only alias for API
+# clients, so its callback stays registered. The secret is set here rather than
+# generated, because quest reads it from quest-app (SOPS); the workflow passes
+# it from the repository secret that still carries the old name.
+#
+# The rename keeps the provider, its client id, secret and callbacks, and the
+# application's uuid, so the policy binding and everyone's subject stay. The
+# slug is the issuer, so it moves to .../application/o/quest/ with the app's
+# OIDC_ISSUER.
+resource "authentik_provider_oauth2" "quest" {
+  name          = "quest"
   client_id     = "WRJuTmjL2t1eSyhhuXkYbFyY8gqtJLE3gsG20U76"
   client_type   = "confidential"
-  client_secret = var.schnipsel_oidc_client_secret
+  client_secret = var.quest_oidc_client_secret
 
   authorization_flow  = data.authentik_flow.default-authorization-flow.id
   invalidation_flow   = data.authentik_flow.default-invalidation-flow.id
@@ -669,12 +674,12 @@ resource "authentik_provider_oauth2" "schnipsel" {
   ]
 }
 
-resource "authentik_application" "schnipsel" {
-  name = "schnipsel"
-  # The slug is the issuer: https://auth.<domain>/application/o/schnipsel/.
-  slug              = "schnipsel"
-  protocol_provider = authentik_provider_oauth2.schnipsel.id
-  meta_launch_url   = "https://schnipsel.${var.domain}"
+resource "authentik_application" "quest" {
+  name = "QUEST"
+  # The slug is the issuer: https://auth.<domain>/application/o/quest/.
+  slug              = "quest"
+  protocol_provider = authentik_provider_oauth2.quest.id
+  meta_launch_url   = "https://todo.${var.domain}"
   meta_description  = "Kanban"
   meta_icon         = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/planka.png"
   open_in_new_tab   = true
@@ -682,8 +687,25 @@ resource "authentik_application" "schnipsel" {
 
 # The same two people as Planka. The group and its members are in
 # forward-auth-apps.tf.
-resource "authentik_policy_binding" "schnipsel_users" {
-  target = authentik_application.schnipsel.uuid
+resource "authentik_policy_binding" "quest_users" {
+  target = authentik_application.quest.uuid
   group  = authentik_group.survivorlike_viewers.id
   order  = 0
+}
+
+# The rename to quest updates these objects in place. Without the moved
+# blocks OpenTofu would destroy and recreate them, with a new application uuid.
+moved {
+  from = authentik_provider_oauth2.schnipsel
+  to   = authentik_provider_oauth2.quest
+}
+
+moved {
+  from = authentik_application.schnipsel
+  to   = authentik_application.quest
+}
+
+moved {
+  from = authentik_policy_binding.schnipsel_users
+  to   = authentik_policy_binding.quest_users
 }

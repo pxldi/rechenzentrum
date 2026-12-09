@@ -21,6 +21,7 @@ resources:
   - palworld.yaml
   - paperless-ngx.yaml
   - planka.yaml
+  - quest.yaml
   - romm.yaml
   - schnipsel.yaml
   - slskd.yaml

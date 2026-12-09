@@ -1,0 +1,45 @@
+---
+# schnipsel's attachments, bound a second time here so the Deployment's init
+# container can copy them into quest-data. A PVC cannot be referenced from
+# another namespace, so this is a static PV on the OpenEBS directory behind
+# schnipsel/schnipsel-data, the same way slskd mounts media's volumes
+# (apps/slskd/volumes.yaml). The pod mounts it read-only.
+#
+# Retain, so removing this claim leaves the directory alone. The original PV is
+# Delete: removing schnipsel-data in schnipsel's removal deletes the directory,
+# which is the point of that step. Delete this PV object by hand afterwards.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: quest-schnipsel-data-source
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-ssd
+  local:
+    path: /var/openebs/local/ssd/pvc-10e40c8c-5cc4-4616-8d67-4da5bf025e62
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - rechenzentrum
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: schnipsel-data-source
+  namespace: quest
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  volumeName: quest-schnipsel-data-source
+  resources:
+    requests:
+      storage: 5Gi

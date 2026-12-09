@@ -2,7 +2,7 @@
 
 | Data | Backup path |
 | --- | --- |
-| Eight CNPG databases | Barman Cloud plugin -> B2; base backup every Sunday, WAL continuously, 30-day recovery window |
+| Nine CNPG databases | Barman Cloud plugin -> B2; base backup every Sunday, WAL continuously, 30-day recovery window |
 | Selected application files | Velero/Kopia -> B2 |
 | Five databases outside CNPG (authentik, Nextcloud, Paperless, AdventureLog, Grimmory) | Nightly dump onto a volume Velero backs up daily or weekly, beside the raw data directory |
 | Daily critical namespaces | `daily-critical-backup`, `20 2 * * *` (UTC), 30-day retention |
@@ -31,7 +31,7 @@ day; see below.
 
 ## Weekly automated restore test
 
-Every Wednesday (Europe/Berlin) nine CronJobs named `restore-test` and one
+Every Wednesday (Europe/Berlin) ten CronJobs named `restore-test` and one
 named `restore-test-authentik-db` restore the newest backups and check what
 came back. Each run starts by removing whatever the previous one left, and ends
 by deleting its copy. A failed authentik run keeps its copy until
@@ -46,7 +46,8 @@ by deleting its copy. A failed authentik run keeps its copy until
 | `forgejo/restore-test` | 11:15 | `forgejo-postgresql`, likewise | likewise |
 | `anchor/restore-test` | 11:30 | `anchor-postgresql`, likewise | likewise |
 | `romm/restore-test` | 11:45 | `romm-postgresql`, likewise | likewise |
-| `schnipsel/restore-test` | 12:15 | `schnipsel-postgresql`, likewise; suspended until the app has written data | likewise |
+| `schnipsel/restore-test` | 12:15 | `schnipsel-postgresql`, likewise; goes with schnipsel's removal | likewise |
+| `quest/restore-test` | 12:30 | `quest-postgresql`, likewise | likewise |
 | `velero-restore-test/restore-test` | 10:45 | gotify's `data` volume from the newest `daily-critical-backup` | Restore `Completed`, PodVolumeRestore `Completed`, gotify Ready on the restored database |
 | `velero-restore-test/restore-test-authentik-db` | 12:00 | authentik's database volume from the newest `daily-critical-backup`, then its newest dump into an empty Postgres 17 | Restore and PodVolumeRestore `Completed`, a dump from the last 36 hours, `pg_restore` without errors, at least 200 tables, 20 applications, one user and one flow |
 
@@ -228,6 +229,50 @@ and deleted afterwards; Flux does not own it.
 | Run | Source | Target time (UTC) | Duration | Result |
 | --- | --- | --- | --- | --- |
 | 2026-09-12 | cantus-postgresql, base backup 20260912T001500 plus WAL | 21:47:36 | 5 min from apply to healthy | 1264 MB, 68 tables, 1,264,629 rows identical to the live snapshot; read/write cycle passed |
+
+## The schnipsel to quest move
+
+schnipsel was renamed to quest in 0.4.0, and every cluster name moved with it.
+A namespace move is not a storage migration, so quest is a second app beside
+the old one, with copies of both of its stores:
+
+- `quest-postgresql` is bootstrapped with `initdb.import` (type
+  `microservice`) from `schnipsel-postgresql`: `pg_dump` of the `schnipsel`
+  database, restored into `quest` with `--no-owner --role=quest`. It runs
+  once, when the Cluster is created. Its base backups and WAL go to
+  `rechenzentrum-cnpg/quest/quest-postgresql`, Saturday 23:45, because the
+  Sunday slots are full.
+- `quest-data` starts empty. The Deployment's `copy-schnipsel-data` init
+  container copies `schnipsel-data` into it before quest serves a request,
+  then leaves a marker so later starts skip the copy. It reads the old volume
+  through a static Retain PV on the same OpenEBS directory, mounted read-only.
+
+Both copies are taken once, so nothing may write to schnipsel after they
+start. The import begins as soon as `database-quest` reconciles, and `apps`
+(which parks schnipsel at 0) waits for it. So schnipsel is stopped by hand
+first:
+
+1. `flux suspend kustomization apps`, then
+   `kubectl -n schnipsel scale deployment/schnipsel --replicas=0`, and wait
+   until its pod is gone. From here todo.pxldi.de answers 503.
+2. Merge. OpenTofu renames the authentik application (issuer
+   `.../application/o/quest/`). `database-quest` creates `quest-postgresql`
+   and imports. Wait for the Cluster to be Ready.
+3. `flux resume kustomization apps`. quest starts, copies the attachments,
+   and takes over todo.pxldi.de, schnipsel.pxldi.de and the MCP hosts.
+   schnipsel stays at 0 with its database, volume and backups.
+
+Rollback until schnipsel is removed: revert the merge. schnipsel comes back
+on its own data, which nothing changed. Anything written in quest since is
+lost to it.
+
+The removal of schnipsel is its own change, after quest is confirmed: the
+schnipsel app, database and namespace, the import's `externalClusters` entry,
+`schnipsel-source-credentials`, both `allow-import-*` policies, the copy init
+container and its static PV (Retain; delete the PV object by hand). The
+OpenEBS PVs behind `schnipsel-data` and `schnipsel-postgresql-1` are Delete,
+so pruning the claims deletes the old data; its barman archive stays in B2
+until its retention runs out.
 
 ## Velero restore test
 

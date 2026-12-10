@@ -50,7 +50,7 @@ spec:
               # carries wget for the pings; the server's own image does not.
               # A newer server major makes pg_dump refuse, which fails the job
               # and the ping.
-              image: postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+              image: postgres:19.0-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
               command:
                 - sh
                 - -c

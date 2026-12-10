@@ -49,7 +49,7 @@ spec:
               # server's PostGIS image, which has no wget: a dump of a PostGIS
               # database only names the extension, so the client needs none
               # of it. A restore needs a PostGIS server.
-              image: postgres:15.20-alpine@sha256:4d19eae3dfa404d597863062ea78fcf2874839e43ea13b5e04716d57aa081c2c
+              image: postgres:19.0-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
               command:
                 - sh
                 - -c

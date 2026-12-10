@@ -26,7 +26,7 @@ spec:
   values:
     image:
       repository: nextcloud
-      tag: 35.0.2@sha256:3f05f4d5eded9d3d029e617926500645cca6344710364737a374088f6811095a
+      tag: 35.0.3@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f
       flavor: apache
       pullPolicy: IfNotPresent
 

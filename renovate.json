@@ -111,6 +111,16 @@
     },
     {
       "matchPackageNames": [
+        "postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false,
+      "description": "The postgres image runs paperless's database and the pg_dump jobs. A new major refuses the old data directory, so paperless needs a dump and restore, and a dump job must stay on its server's major, because a newer pg_dump writes dumps an older server may not load. Each server's major is moved by hand, with its dump job in the same change."
+    },
+    {
+      "matchPackageNames": [
         "nextcloud"
       ],
       "automerge": false,

@@ -17,11 +17,16 @@ spec:
 
   install:
     createNamespace: true
+    # Without a crds policy Flux creates the chart's CRDs on install and skips
+    # them on every upgrade, so the live CRDs stayed at the first install's
+    # schema (controller-gen v0.16.1) until chart 43.2.0.
+    crds: CreateReplace
     remediation:
       retries: 3
 
   upgrade:
     cleanupOnFail: true
+    crds: CreateReplace
     remediation:
       retries: 3
 

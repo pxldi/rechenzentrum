@@ -215,7 +215,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/planka/planka-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "afeae04f5d9133323a31683da4c6d72859467fa71ac58298312fc02ea3fb51de"
+    "spec_sha256": "dd461d3df9ff231a2a36661a703b2a48cfc89aad3f6b84d3dea1e0c493cb2194"
   },
   "postgresql.cnpg.io/v1/Cluster/quest/quest-postgresql": {
     "kind": "Cluster",

@@ -227,7 +227,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/schnipsel/schnipsel-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "3d313a0e8355ff287b7fca58377424e68dd5d6602fc2662073be15281bc0b21c"
+    "spec_sha256": "0f0efd10dd1f7720aa502fbf0b56cac3cf2f15fc74403e00314b898935fb6a8e"
   },
   "postgresql.cnpg.io/v1/Cluster/tandoor/tandoor-postgresql": {
     "kind": "Cluster",

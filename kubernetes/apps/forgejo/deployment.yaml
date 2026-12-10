@@ -35,7 +35,7 @@ spec:
       containers:
         - name: forgejo
           # Long-term support line; Renovate keeps it on the newest patch.
-          image: codeberg.org/forgejo/forgejo:15.0.12-rootless@sha256:b670d7724274e1d5c7801b76017b7267e6e5432aa4fe8bed49f781d09476b9dd
+          image: codeberg.org/forgejo/forgejo:17.0.3-rootless@sha256:e35dcbe7539384afe5e90c42bb2a59c03763cfd971c0e4c46691638fc9415bcd
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -219,7 +219,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/quest/quest-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "76c77ec5faec41bac52aa6ff2ca397edce10941c5c1b5a7b56f5e0c57e737900"
+    "spec_sha256": "aa9d766ba2a637eeea713f98fef5b2ed315ef5bcaf195a4eeda6fa51cd095ce2"
   },
   "postgresql.cnpg.io/v1/Cluster/romm/romm-postgresql": {
     "kind": "Cluster",

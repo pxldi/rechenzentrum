@@ -211,7 +211,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/media/cantus-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "4b8a4355241046b2e2fbc4277b00e80f8c2b7cefa3d4f5ffb1a767a9fd7f2c2b"
+    "spec_sha256": "3a1b60b5337517ac30e18b34d4d52c56d8c3fd02bb0dd22f729819b2365f5d43"
   },
   "postgresql.cnpg.io/v1/Cluster/planka/planka-postgresql": {
     "kind": "Cluster",

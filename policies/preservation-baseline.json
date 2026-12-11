@@ -223,7 +223,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/romm/romm-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "74f9c90da4eed5e54817ddd098c7cc613a0a53e6ecf479309065b0e1af67e64f"
+    "spec_sha256": "3f3694f3362f1b471618288a84817c4c70cabbdee8386681a52ef0015329a6e8"
   },
   "postgresql.cnpg.io/v1/Cluster/schnipsel/schnipsel-postgresql": {
     "kind": "Cluster",

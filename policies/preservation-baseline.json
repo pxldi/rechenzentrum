@@ -203,7 +203,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/forgejo/forgejo-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "b0f290538077e38128aedda665930e32ae77d82d19938bf310d5caeeeab95338"
+    "spec_sha256": "9fbd59478bb28e2e51518893db71d7acb5ab70666fce85ac232272661e1c596f"
   },
   "postgresql.cnpg.io/v1/Cluster/immich/immich-postgresql": {
     "kind": "Cluster",

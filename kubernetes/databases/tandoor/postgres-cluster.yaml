@@ -31,12 +31,15 @@ spec:
         # at this same store with recovery serverName set to this value, while
         # the new cluster archives under a different one — leaving them equal
         # has the recovered cluster overwrite the history it restored from.
-        serverName: tandoor-postgresql
+        # -pg18: pg_upgrade starts a new system ID on timeline 1, which would
+        # overwrite the Postgres 17 WAL under the old serverName. The 17
+        # backups stay under tandoor-postgresql; retention no longer prunes them.
+        serverName: tandoor-postgresql-pg18
 
   instances: 1
   # The plain tag is the Debian bullseye build this data directory was
   # created on. Other bases change glibc collations; see renovate.json.
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.15@sha256:34cd4159d07b3410a1b29da35072e2e927a0905e717a61afa3814624a2e8859a
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6@sha256:899d3ed526b659d77935dde0e6bf2d69dbbf17d3d8c6486ca8cfd04bd3c18533
 
   postgresql:
     shared_preload_libraries: []

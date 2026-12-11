@@ -199,7 +199,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/anchor/anchor-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "9cc42f415147c164a5eb3b233e108a4ab84eb7d0513f3296ab64ed2f1a34066f"
+    "spec_sha256": "da3e0f45cefedbc756745b78253da060594866b3d6aef4715af35509ae205738"
   },
   "postgresql.cnpg.io/v1/Cluster/forgejo/forgejo-postgresql": {
     "kind": "Cluster",

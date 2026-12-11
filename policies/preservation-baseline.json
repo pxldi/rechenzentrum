@@ -231,7 +231,7 @@
   },
   "postgresql.cnpg.io/v1/Cluster/tandoor/tandoor-postgresql": {
     "kind": "Cluster",
-    "spec_sha256": "b9c190945d44f2db29f31d752bacf2ff25660f8462afce0fd80a7833f71fc58c"
+    "spec_sha256": "f770d84ffc32486e1bde28a75a50477a7c4b5754e3ce29222846448a2dbf4f4e"
   },
   "v1/Namespace//adventurelog": {
     "kind": "Namespace"

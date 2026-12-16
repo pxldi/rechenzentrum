@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: holyarrs
-          image: docker.io/holyarrs/holyarrs:1.4.0@sha256:0cf46541d03eaac74b71efae46da74221ceb7e849ce58ff50d6a946dfb70727e
+          image: docker.io/holyarrs/holyarrs:1.4.2@sha256:88c2f688bf1b388ecda781ff51243286a05a9ebcad1d26593cdcc8c8ad962897
           ports:
             - containerPort: 6262
               name: http

@@ -15,7 +15,7 @@ RUN git clone --quiet --depth 1 --branch "$PLUGIN_TAG" \
     && test "$(git -C /plugin rev-parse HEAD)" = "$PLUGIN_COMMIT" \
     && rm -rf /plugin/.git /plugin/.github /plugin/tests /plugin/examples
 
-FROM docker.io/library/busybox:1.38@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
+FROM docker.io/library/busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
 COPY --from=src /plugin /plugin
 # Traefik's pod runs as 65532 under the restricted Pod Security profile.
 USER 65532:65532

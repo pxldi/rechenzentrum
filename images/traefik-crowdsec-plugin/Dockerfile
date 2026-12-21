@@ -7,7 +7,7 @@
 # included. This image carries the source at a pinned commit instead; an init
 # container copies it into an emptyDir that Traefik loads as a local plugin, and
 # the image itself sits in the node's containerd cache.
-FROM docker.io/alpine/git:v2.56.1@sha256:af4922c521d27bb75cb34e3c88c763134fec1d454a8e1f857a17558f5ea52fb1 AS src
+FROM docker.io/alpine/git:v2.56.1@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5 AS src
 ARG PLUGIN_TAG=v1.7.1
 ARG PLUGIN_COMMIT=bef5dfaadbb07381af02ec4e7391e49214ebf953
 RUN git clone --quiet --depth 1 --branch "$PLUGIN_TAG" \

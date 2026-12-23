@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: nextcloud
-      version: "9.4.6"
+      version: "9.4.7"
       sourceRef:
         kind: HelmRepository
         name: nextcloud
@@ -26,7 +26,7 @@ spec:
   values:
     image:
       repository: nextcloud
-      tag: 35.0.3@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f
+      tag: 35.0.4@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
       flavor: apache
       pullPolicy: IfNotPresent
 
@@ -172,14 +172,17 @@ spec:
       timeoutSeconds: 5
       failureThreshold: 3
 
+    # The entrypoint runs `occ upgrade` before Apache starts. Without this probe
+    # the liveness probe kills the pod about 30 seconds in, during the upgrade.
     startupProbe:
+      enabled: true
       httpGet:
         path: /status.php
         port: http
         httpHeaders:
           - name: Host
             value: cloud.pxldi.de
-      initialDelaySeconds: 30
+      initialDelaySeconds: 10
       periodSeconds: 10
       timeoutSeconds: 5
       failureThreshold: 30

@@ -1,0 +1,120 @@
+---
+# Paperless for ChatGPT. OpenAI's tunnel-client holds an outbound connection to
+# OpenAI and hands each call to the MCP server beside it, so this needs no
+# hostname, no route and no Service. The MCP server has no login of its own:
+# HOST keeps it on the pod's loopback, where only the tunnel can reach it. Who
+# may use the tunnel is decided in the OpenAI organization that owns it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless-mcp
+  namespace: chatops
+  labels:
+    app: paperless-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paperless-mcp
+  template:
+    metadata:
+      labels:
+        app: paperless-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: paperless-mcp
+          image: ghcr.io/pxldi/homelab-mcp:sha-581e4bce3eadb5f08e1b99f7eab616411ced36c8@sha256:74f993badb82a20316bcafd6c98174f5e8640de27d76abc9c76d1048d6fae79b
+          imagePullPolicy: IfNotPresent
+          args: ["python", "-m", "paperless_mcp"]
+          env:
+            - name: HOST
+              value: 127.0.0.1
+            - name: PAPERLESS_URL
+              value: http://paperless.paperless.svc.cluster.local
+            # Also the Host header; Paperless answers 400 to any other.
+            - name: PAPERLESS_PUBLIC_URL
+              value: https://paperless.pxldi.de
+            - name: PAPERLESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: chatops-paperless
+                  key: PAPERLESS_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          # The kubelet cannot reach the pod's loopback, so the probe runs inside.
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=4)
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 80Mi
+            limits:
+              memory: 256Mi
+        - name: tunnel-client
+          image: ghcr.io/openai/tunnel-client:v0.0.23@sha256:6142bf2ce43d806076f2feaeb1517c526117febd68a6b458b7b9dc9d3225a1b7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: health
+              containerPort: 8080
+          env:
+            - name: MCP_SERVER_URL
+              value: http://127.0.0.1:8000/mcp
+            - name: MCP_STARTUP_WAIT_TIMEOUT
+              value: 60s
+            # The MCP server has no OAuth to discover.
+            - name: MCP_OAUTH_DISCOVERY
+              value: disabled
+            - name: HEALTH_LISTEN_ADDR
+              value: ":8080"
+            - name: LOG_FORMAT
+              value: json
+            - name: CONTROL_PLANE_TUNNEL_ID
+              valueFrom:
+                secretKeyRef:
+                  name: chatops-paperless
+                  key: OPENAI_TUNNEL_ID
+            - name: CONTROL_PLANE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: chatops-paperless
+                  key: OPENAI_API_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi

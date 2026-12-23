@@ -32,7 +32,7 @@ default-deny egress are `home-assistant` and the infrastructure ones:
 
 | Namespace | Beyond DNS | Why |
 | --- | --- | --- |
-| `chatops` | per pod: each claude.ai MCP server gets its app (`tandoor`, `nextcloud`, `opengym`, `snacky`, `obsidian-sync`) and Authentik | Five servers with five backends, see `kubernetes/apps/chatops/networkpolicy.yaml` |
+| `chatops` | per pod: each claude.ai MCP server gets its app (`tandoor`, `nextcloud`, `opengym`, `snacky`, `obsidian-sync`) and Authentik; `paperless-mcp` gets `paperless` and internet on 443 | Six servers with six backends; the last one reaches ChatGPT through OpenAI's tunnel-client instead of a route. See `kubernetes/apps/chatops/networkpolicy.yaml` |
 | `cloudflared` | Cloudflare's edge on 7844 and 443, the Traefik pod on 8090 | The tunnel connector; nothing else, see `infrastructure/networking/cloudflared/networkpolicy.yaml` |
 | `crowdsec` | per pod: the agent gets the LAPI, the API server on 6443 and internet on 443; the LAPI gets internet on 443 | The agent streams Traefik's log through `pods/log`; both download hub content from the CrowdSec CDN at start. The Central API is off |
 | `fredy` | own namespace, internet | Scrapes property listings |

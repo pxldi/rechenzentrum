@@ -1,8 +1,10 @@
-# The claude.ai MCP servers in one image, selected by the container's args:
+# The claude.ai and ChatGPT MCP servers in one image, selected by the container's args:
 #   python -m tandoor_mcp   recipes and meal plans, holds the Tandoor token
 #   python -m calendar_mcp  Nextcloud calendars over CalDAV, holds an app password
 #   python -m vault_mcp     the Obsidian vault, mirrored to a volume
 #   python -m opengym_mcp   workouts and weigh-ins in openGym, holds a pairing token
+#   python -m paperless_mcp documents in Paperless, holds an API token; for
+#                           ChatGPT, behind OpenAI's tunnel-client
 #   python -m mcp_gate      not a server: a token check in front of one that has
 #                           none, so claude.ai can reach Snacky
 # One image because they share the SDK and the build, and because a manifest

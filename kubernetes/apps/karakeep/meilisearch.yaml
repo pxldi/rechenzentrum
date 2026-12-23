@@ -72,9 +72,6 @@ spec:
               value: "true"
             - name: MEILI_DB_PATH
               value: /meili_data
-            # Remove after the 1.60.2 boot.
-            - name: MEILI_UPGRADE_DB
-              value: "true"
             - name: MEILI_MASTER_KEY
               valueFrom:
                 secretKeyRef:

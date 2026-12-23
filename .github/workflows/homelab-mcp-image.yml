@@ -18,6 +18,7 @@ on:
       - "tests/test_mcp_gate.py"
       - "tests/test_tandoor_tools.py"
       - "tests/test_opengym_mcp.py"
+      - "tests/test_paperless_mcp.py"
       - ".github/workflows/homelab-mcp-image.yml"
   push:
     branches: ["main"]
@@ -26,6 +27,7 @@ on:
       - "tests/test_mcp_gate.py"
       - "tests/test_tandoor_tools.py"
       - "tests/test_opengym_mcp.py"
+      - "tests/test_paperless_mcp.py"
       - ".github/workflows/homelab-mcp-image.yml"
 
 env:
@@ -122,7 +124,7 @@ jobs:
       - name: Smoke-test the servers
         run: |
           set -euo pipefail
-          for mod in tandoor_mcp vault_mcp; do
+          for mod in tandoor_mcp vault_mcp paperless_mcp; do
             docker run -d --rm --name "$mod" --read-only --user 1000:1000 \
               -e TANDOOR_TOKEN=smoke -p 8000:8000 \
               "${IMAGE}:sha-${SHA}" python -m "$mod"
@@ -197,15 +199,15 @@ jobs:
           test "$code" = 401
           docker stop tandoor_locked >/dev/null
 
-      # The tests that need the SDK (the token gate, the recipe tools against a
-      # fake Tandoor) run in the image. Then the gate must start as the
+      # The tests that need the SDK (the token gate, the recipe and document tools
+      # against a fake Tandoor and a fake Paperless) run in the image. Then the gate must start as the
       # Deployment runs it, refuse /mcp without a token, and refuse to start
       # without OAUTH_ISSUER.
-      - name: Test the token gate and the recipe tools
+      - name: Test the token gate, the recipe tools and the document tools
         run: |
           set -euo pipefail
           docker run --rm --read-only --user 1000:1000 -v "$PWD/tests:/tests:ro" -w /tests \
-            "${IMAGE}:sha-${SHA}" python -m unittest -v test_mcp_gate test_tandoor_tools 2>&1 \
+            "${IMAGE}:sha-${SHA}" python -m unittest -v test_mcp_gate test_tandoor_tools test_paperless_mcp 2>&1 \
             | tee /tmp/sdk-tests.log
           if grep -q 'skipped' /tmp/sdk-tests.log; then echo "SDK tests were skipped"; exit 1; fi
           if docker run --rm --read-only --user 1000:1000 -e UPSTREAM_URL=http://upstream.test/mcp \

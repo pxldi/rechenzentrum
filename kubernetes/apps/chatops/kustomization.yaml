@@ -14,10 +14,12 @@ resources:
   - secret-caldav.yaml
   - secret-vault.yaml
   - secret-opengym.yaml
+  - secret-paperless.yaml
   - mcp/tandoor-mcp.yaml
   - mcp/calendar-mcp.yaml
   - mcp/snacky-mcp-gate.yaml
   - mcp/opengym-mcp.yaml
+  - mcp/paperless-mcp.yaml
   - vault/pvc.yaml
   - vault/deployment.yaml
   - vault/service.yaml
@@ -25,8 +27,8 @@ resources:
   - claude-connectors.yaml
   - networkpolicy.yaml
 
-# Egress and ingress are hand-written in networkpolicy.yaml because the five
-# pods need five different destinations and the shared components open a
+# Egress and ingress are hand-written in networkpolicy.yaml because the six
+# pods need six different destinations and the shared components open a
 # whole namespace. Only the two defaults and DNS are shared.
 components:
   - ../../../components/default-deny-egress

@@ -49,15 +49,16 @@ spec:
         - name: meilisearch
           # Renovate proposes bumps here but does not merge them
           # (renovate.json keeps this image off automerge): the engine refuses
-          # to open a database written by an older minor, and the upgrade is
-          # one way. v1.53.2 landed on 2026-09-13 and again on 2026-09-15 and
-          # crashlooped both times against the 1.41.0 database on disk. A
-          # one-boot MEILI_UPGRADE_DB rewrote the database to the 1.53
-          # format on 2026-09-15, to 1.54 on 2026-09-28, to 1.56 on
-          # 2026-11-02 and to 1.60 on 2026-12-11. The next minor bump needs the
-          # same: the tag and the flag in one PR, so the pod rolls straight
-          # into the upgrading boot.
-          image: getmeili/meilisearch:v1.60.1@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
+          # to open a database written by any other version, patch releases
+          # included, and the upgrade is one way. v1.53.2 landed on 2026-09-13
+          # and again on 2026-09-15 and crashlooped both times against the
+          # 1.41.0 database on disk. A one-boot MEILI_UPGRADE_DB rewrote the
+          # database to the 1.53 format on 2026-09-15, to 1.54 on 2026-09-28,
+          # to 1.56 on 2026-11-02, to 1.60 on 2026-12-11 and to 1.60.2 on
+          # 2026-12-23. Every next bump needs the same: the tag and the flag in
+          # one PR, so the pod rolls straight into the upgrading boot, then a
+          # second PR that drops the flag.
+          image: getmeili/meilisearch:v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -71,6 +72,9 @@ spec:
               value: "true"
             - name: MEILI_DB_PATH
               value: /meili_data
+            # Remove after the 1.60.2 boot.
+            - name: MEILI_UPGRADE_DB
+              value: "true"
             - name: MEILI_MASTER_KEY
               valueFrom:
                 secretKeyRef:

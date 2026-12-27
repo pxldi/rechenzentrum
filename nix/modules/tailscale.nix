@@ -1,5 +1,9 @@
 { ... }:
 
+let
+  # A dnsmasq server rule also covers descendants. Keep the atlas's child names local.
+  localDomains = "/pxldi.de/*.rom.pxldi.de/";
+in
 {
   # A private network for the node and the admin devices, so management access
   # (sshd, the API server, out-of-band consoles) needs no port forward and the
@@ -31,11 +35,8 @@
   # names to the node; nothing did the same for the tailnet, and the router
   # that runs AdGuard is not on it.
   #
-  # This answers *.pxldi.de with the node's tailnet address, which Traefik
-  # listens on (externalIPs in its HelmRelease), so the request travels inside
-  # the tailnet and Traefik sees the client's tailnet address. It answers
-  # nothing else. The tailnet uses it through a split-DNS nameserver entry for
-  # pxldi.de in the Tailscale admin console, which is not in this repository.
+  # We route the zone through this node in the Tailscale admin console.
+  # Keep internal traffic on the tailnet so Traefik sees the client's tailnet address.
   services.dnsmasq = {
     enable = true;
     # The node keeps its own resolver; this server is for tailnet clients only.
@@ -47,13 +48,15 @@
       bind-dynamic = true;
       no-resolv = true;
       no-hosts = true;
-      address = "/pxldi.de/100.122.211.109";
+      # Only the atlas needs public answers from Unbound in cluster-dns.nix.
+      server = [ "/rom.pxldi.de/10.42.0.1" ];
+      address = "${localDomains}100.122.211.109";
       # Without this, every other record type (AAAA, HTTPS) for these names
       # got REFUSED, because no-resolv leaves nothing to forward to. Browsers
       # ask for A and AAAA together, and a REFUSED AAAA made the phone report
       # the name as not found now and then. local= answers those with an
       # empty NOERROR instead.
-      local = "/pxldi.de/";
+      local = localDomains;
       # dnsmasq hands out TTL 0 by default, so every lookup crossed the
       # tailnet again. A minute is long enough to cache and short enough
       # that a client turning Tailscale off does not hold the address long.

@@ -182,7 +182,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: ghcr.io/seanmorley15/adventurelog-frontend:beta@sha256:953c7fd188dcf43a75a82ae02d7d31ae7fa2a39e914bc7f2b267e2f834101718
+          image: ghcr.io/seanmorley15/adventurelog-frontend:beta@sha256:7e9f8a944dcd3193305cf9bea5f563763a88cb51d38bccb7003c975131119342
           imagePullPolicy: IfNotPresent
           env:
             - name: PUBLIC_SERVER_URL

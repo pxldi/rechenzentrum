@@ -73,11 +73,33 @@ in
     allowedTCPPorts = [ 53 6443 ];
   };
 
-  # tailscale0 is deliberately NOT added to networking.firewall.trustedInterfaces.
+  # The ports above are not what limits the tailnet. tailscaled puts its own
+  # chain, ts-input, in front of the NixOS one, and it accepts everything that
+  # arrives on tailscale0. Until 2026-12-28 this file claimed otherwise, and the
+  # kubelet (10250), node-exporter (9100), Home Assistant (8123) and the Matter
+  # server (5580), which has no login, answered every tailnet device.
   #
-  # Trusting it would expose every listening port on the node to everything on
-  # the tailnet, including etcd on 2379 and the kubelet on 10250. The two things
-  # actually wanted over the tailnet -- sshd on 48222 and the API on 6443 -- are
-  # opened by name, so trusting the interface would buy nothing and cost the
-  # principle. DNS on 53 is opened by name above for the same reason.
+  # mangle INPUT runs before filter INPUT, so a drop here cannot be undone by
+  # ts-input. Traffic to Traefik and to pods is DNATed and forwarded, so it
+  # never passes this chain. Home Assistant stays reachable through Traefik.
+  #
+  # 48222 is sshd and 6443 the API server. Losing either from this list means
+  # recovering through the out-of-band console.
+  networking.firewall.extraCommands = ''
+    ip46tables -t mangle -N tailnet-in 2>/dev/null || true
+    ip46tables -t mangle -F tailnet-in
+    ip46tables -t mangle -A tailnet-in -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+    iptables -w -t mangle -A tailnet-in -p icmp -j RETURN
+    ip6tables -w -t mangle -A tailnet-in -p ipv6-icmp -j RETURN
+    ip46tables -t mangle -A tailnet-in -p tcp -m multiport --dports 53,80,443,6443,48222 -j RETURN
+    ip46tables -t mangle -A tailnet-in -p udp -m multiport --dports 53,443 -j RETURN
+    ip46tables -t mangle -A tailnet-in -j DROP
+    ip46tables -t mangle -D INPUT -i tailscale0 -j tailnet-in 2>/dev/null || true
+    ip46tables -t mangle -A INPUT -i tailscale0 -j tailnet-in
+  '';
+  networking.firewall.extraStopCommands = ''
+    ip46tables -t mangle -D INPUT -i tailscale0 -j tailnet-in 2>/dev/null || true
+    ip46tables -t mangle -F tailnet-in 2>/dev/null || true
+    ip46tables -t mangle -X tailnet-in 2>/dev/null || true
+  '';
 }

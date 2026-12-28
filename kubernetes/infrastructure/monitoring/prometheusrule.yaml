@@ -65,6 +65,28 @@ spec:
               (roughly 2,800 for this cluster), then `mpstat -P ALL 1` to see
               which core and `perf top` for where it is going.
 
+    - name: workload.restarts
+      rules:
+        # KubePodCrashLooping needs a container to sit in CrashLoopBackOff for
+        # 15m. Forgejo was OOM-killed every ten minutes for days in December
+        # 2026, 92 times, and never matched: it ran long enough between kills
+        # for the kubelet to reset the back-off.
+        - alert: ContainerRestartingRepeatedly
+          expr: |
+            sum by (namespace, pod, container) (
+              increase(kube_pod_container_status_restarts_total[6h])
+            ) > 5
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.container }} keeps restarting"
+            description: >-
+              {{ $value | humanize }} restarts in 6h. `kubectl -n
+              {{ $labels.namespace }} describe pod {{ $labels.pod }}` shows the
+              last exit reason. OOMKilled means the memory limit; look for work
+              that repeats on a timer.
+
     - name: monitoring.coverage
       rules:
         # A target Prometheus is still trying to scrape, and failing.

@@ -109,6 +109,20 @@ spec:
               value: memory
             - name: FORGEJO__session__PROVIDER
               value: db
+            # Every mirror sync ends in `git maintenance run --auto`. On the
+            # largest mirror (3.3 GB) its repack ran one thread per core,
+            # each with an unlimited delta window, and passed the memory limit.
+            # The kernel killed the pod, the repack never finished and the next
+            # sync ten minutes later started it again. These four bound it.
+            # 0x2E is the dot in the section name [git.config].
+            - name: FORGEJO__git_0x2E_config__pack_0x2E_threads
+              value: "2"
+            - name: FORGEJO__git_0x2E_config__pack_0x2E_windowMemory
+              value: 64m
+            - name: FORGEJO__git_0x2E_config__pack_0x2E_deltaCacheSize
+              value: 32m
+            - name: FORGEJO__git_0x2E_config__core_0x2E_bigFileThreshold
+              value: 32m
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -145,7 +159,8 @@ spec:
               cpu: 50m
               memory: 192Mi
             limits:
-              memory: 768Mi
+              # A repack still maps the packs it reads and counts here too.
+              memory: 1536Mi
       volumes:
         - name: data
           persistentVolumeClaim:

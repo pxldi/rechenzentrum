@@ -1,8 +1,8 @@
 { ... }:
 
 let
-  # A dnsmasq server rule also covers descendants. Keep the atlas's child names local.
-  localDomains = "/pxldi.de/*.rom.pxldi.de/";
+  # Use a more specific wildcard for each public name to keep its descendants local.
+  localDomains = "/*.pxldi.de/*.rom.pxldi.de/";
 in
 {
   # A private network for the node and the admin devices, so management access
@@ -48,8 +48,8 @@ in
       bind-dynamic = true;
       no-resolv = true;
       no-hosts = true;
-      # Only the atlas needs public answers from Unbound in cluster-dns.nix.
-      server = [ "/rom.pxldi.de/10.42.0.1" ];
+      # Ask Unbound for the landing page and the Roman atlas.
+      server = [ "/pxldi.de/rom.pxldi.de/10.42.0.1" ];
       address = "${localDomains}100.122.211.109";
       # Without this, every other record type (AAAA, HTTPS) for these names
       # got REFUSED, because no-resolv leaves nothing to forward to. Browsers

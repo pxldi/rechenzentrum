@@ -26,9 +26,9 @@ Since 2026-11-27 every `websecure` router also carries a source allowlist,
 so a port forward to the house would expose nothing even if one came back.
 A route bound to both entrypoints is two IngressRoutes, `<name>` on
 `websecure` and `<name>-tunnel` on `tunnel`, because an allowlist on the
-tunnel router would see a cloudflared pod as the client. Two exceptions are
-left for the sessions removing them: Seerr (scaled to 0) and Schall's API
-route. Each claude.ai connector has a second IngressRoute on
+tunnel router would see a cloudflared pod as the client. The last two routes
+without one, Seerr's and Schall's API route, were removed on 2026-12-28.
+Each claude.ai connector has a second IngressRoute on
 `tunnel` with the `anthropic-tunnel` allowlist, which reads the client from
 `X-Forwarded-For` (`ipStrategy.depth: 1`). That is safe only because of the
 Transform Rule below.
@@ -103,10 +103,10 @@ as it always did for every app without such a route. They were removed on
 ## Scaled to 0 since 2026-11-27
 
 Radarr, Sonarr and Seerr run at 0 replicas; HolyArrs took over the library,
-downloads and requests. Schall is at 0 too; Aurral replaced it and
-`schall.pxldi.de` has no pod behind it. Their routes below (`radarr`, `sonarr`, `request`)
-still exist with no pod behind them until the apps, routes and authentik apps are
-deleted. Prowlarr stays: Aurral searches Usenet through it for SABnzbd, and
+downloads and requests. Schall is at 0 too; Aurral replaced it. The routes
+`request` (Seerr) and `schall` are gone since 2026-12-28. `radarr` and `sonarr`
+below still exist with no pod behind them until the apps, routes and authentik
+apps are deleted. Prowlarr stays: Aurral searches Usenet through it for SABnzbd, and
 the Sources HolyArrs imported from it still search through it.
 
 Navidrome is at 0 since 2026-12-02, as a test of a few weeks. Subsonic
@@ -169,11 +169,6 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   connectors" in Cloudflare. `schnipsel.pxldi.de` stays LAN/tailnet only for
   API clients; a browser login there fails because the callback goes to
   `todo.pxldi.de`.
-- **Schall's API route** (`schall.pxldi.de` with a Bearer header) stays public so
-  a client that cannot follow a login redirect works away from home. Schall
-  validates the token and answers 401 to anything it did not mint. No proxy key
-  applies there, so identity headers on those requests are never believed.
-
 - **The vault MCP server** (`vault-mcp.pxldi.de`, `/mcp` and `/.well-known/`
   only) is public to Anthropic's egress range and the house. claude.ai calls
   it from Anthropic's servers, which cannot follow a login redirect. The
@@ -203,7 +198,7 @@ decided per app:
 | --- | --- |
 | `cloud.pxldi.de` | Nextcloud phone sync, CalDAV/CardDAV, share links |
 | `photos.pxldi.de` | Immich phone backup, shared albums |
-| `jellyfin.pxldi.de`, `music.pxldi.de`, `request.pxldi.de` | Media clients on TVs and phones |
+| `jellyfin.pxldi.de`, `music.pxldi.de` | Media clients on TVs and phones |
 | `home.pxldi.de` | Home Assistant companion app and external integrations |
 | `gotify.pxldi.de` | Phones hold a push socket to it |
 | `paperless.pxldi.de` | Phone scanner app |
@@ -280,10 +275,7 @@ is on Tailscale" is not an answer on its own.
 | media | `prowlarr.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | media | `radarr.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | tandoor | `recipes.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
-| media | `request.pxldi.de` | LAN/tailnet (no allowlist) | none |
 | media | `sabnzbd.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
-| media | `schall.pxldi.de` `PathPrefix(`/api/`) && HeaderRegexp(`Authorization`, `^Beare` | LAN/tailnet (no allowlist) | none |
-| media | `schall.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth,cantus-proxy-key |
 | slskd | `slskd.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | chatops | `snacky-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`))` | Anthropic range and house | anthropic-and-house |
 | chatops | `snacky-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`))` | tunnel, Anthropic range only | anthropic-tunnel |

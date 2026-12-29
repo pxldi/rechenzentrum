@@ -97,21 +97,6 @@ spec:
     requests:
       storage: 5Gi
 ---
-# Prowlarr is removed. The claim keeps its indexer settings; its volume has
-# reclaim policy Delete, so dropping this claim deletes them for good.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: prowlarr-config-pvc
-  namespace: media
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-ssd
-  resources:
-    requests:
-      storage: 5Gi
----
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

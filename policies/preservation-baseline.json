@@ -467,10 +467,6 @@
     "kind": "PersistentVolumeClaim",
     "spec_sha256": "45fe8f9b88f9eb134b614cfc7bc915635ee7e01b9aa2e04d10564c27eb15bc6d"
   },
-  "v1/PersistentVolumeClaim/media/prowlarr-config-pvc": {
-    "kind": "PersistentVolumeClaim",
-    "spec_sha256": "45fe8f9b88f9eb134b614cfc7bc915635ee7e01b9aa2e04d10564c27eb15bc6d"
-  },
   "v1/PersistentVolumeClaim/media/sabnzbd-config-pvc": {
     "kind": "PersistentVolumeClaim",
     "spec_sha256": "45fe8f9b88f9eb134b614cfc7bc915635ee7e01b9aa2e04d10564c27eb15bc6d"

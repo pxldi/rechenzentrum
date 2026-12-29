@@ -164,16 +164,7 @@
   "helm.toolkit.fluxcd.io/v2/HelmRelease/media/prowlarr": {
     "kind": "HelmRelease"
   },
-  "helm.toolkit.fluxcd.io/v2/HelmRelease/media/radarr": {
-    "kind": "HelmRelease"
-  },
   "helm.toolkit.fluxcd.io/v2/HelmRelease/media/sabnzbd": {
-    "kind": "HelmRelease"
-  },
-  "helm.toolkit.fluxcd.io/v2/HelmRelease/media/seerr": {
-    "kind": "HelmRelease"
-  },
-  "helm.toolkit.fluxcd.io/v2/HelmRelease/media/sonarr": {
     "kind": "HelmRelease"
   },
   "helm.toolkit.fluxcd.io/v2/HelmRelease/nextcloud/nextcloud": {

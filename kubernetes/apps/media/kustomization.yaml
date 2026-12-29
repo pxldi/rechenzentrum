@@ -5,13 +5,10 @@ namespace: media
 resources:
   - pvcs.yaml
   - prowlarr
-  - radarr
-  - sonarr
   - sabnzbd
   - holyarrs
   - jellyfin
   - navidrome
-  - seerr
   - schall
   - aurral
   - tidarr
@@ -19,8 +16,8 @@ resources:
   - discord-presence
   - networkpolicy-egress-slskd.yaml
 components:
-  # Egress. Nine workloads that talk to each other by Service name: the *arr
-  # apps to prowlarr and sabnzbd, seerr to jellyfin, schall to its own Postgres.
+  # Egress. Workloads here talk to each other by Service name: aurral to
+  # prowlarr and sabnzbd, holyarrs to sabnzbd, schall to its own Postgres.
   # The internet rule is for indexers, usenet and metadata; the API server for
   # the schall CNPG instance. networkpolicy-egress-slskd.yaml adds slskd, which
   # left this namespace but is still Schall's download path.

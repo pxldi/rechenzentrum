@@ -55,8 +55,7 @@
         "flux"
       ],
       "matchPackageNames": [
-        "oci.trueforge.org/**",
-        "ghcr.io/seerr-team/seerr/seerr-chart"
+        "oci.trueforge.org/**"
       ],
       "pinDigests": false,
       "description": "Helm charts served from an OCI registry share the docker datasource with images, but a HelmRelease's chart version field takes a version and cannot carry a digest."

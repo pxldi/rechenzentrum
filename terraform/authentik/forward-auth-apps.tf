@@ -5,18 +5,6 @@
 
 locals {
   forward_auth_apps = {
-    sonarr = {
-      name        = "Sonarr"
-      host        = "sonarr.${var.domain}"
-      icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/sonarr.png"
-      description = "TV Series Management"
-    }
-    radarr = {
-      name        = "Radarr"
-      host        = "radarr.${var.domain}"
-      icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/radarr.png"
-      description = "Movie Management"
-    }
     prowlarr = {
       name        = "Prowlarr"
       host        = "prowlarr.${var.domain}"

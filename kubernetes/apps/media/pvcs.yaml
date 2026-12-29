@@ -84,6 +84,8 @@ spec:
     requests:
       storage: 10Gi
 ---
+# Sonarr is removed. Its volume has reclaim policy Delete, so dropping this
+# claim deletes the old config for good.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -97,6 +99,8 @@ spec:
     requests:
       storage: 5Gi
 ---
+# Radarr is removed. Its volume has reclaim policy Delete, so dropping this
+# claim deletes the old config for good.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -194,6 +198,8 @@ spec:
     requests:
       storage: 5Gi
 ---
+# Seerr is removed. Its volume has reclaim policy Delete, so dropping this
+# claim deletes the old config for good.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

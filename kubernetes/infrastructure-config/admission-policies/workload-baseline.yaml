@@ -160,7 +160,7 @@ spec:
   policyName: workload-baseline
   # Deny since 2026-10-11, after nine days in Warn (from 2026-10-02) with no
   # warning and no WorkloadBaselineViolation, through daily Velero and CNPG
-  # backups. The TrueCharts media charts, seerr and the controller-made pods
+  # backups. The TrueCharts media charts and the controller-made pods
   # (CNPG instances, Velero data movers, OpenEBS helpers) that the offline
   # render cannot see were covered by `task policy:live`, which passed all
   # 218 running pods. The same alert now fires on a refusal. To loosen a

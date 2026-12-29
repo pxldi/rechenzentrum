@@ -103,9 +103,9 @@ as it always did for every app without such a route. They were removed on
 ## Scaled to 0 since 2026-11-27
 
 Schall runs at 0 replicas; Aurral replaced it, and its route is gone since
-2026-12-28. Radarr, Sonarr and Seerr were removed on 2026-12-29; HolyArrs took
-over the library, downloads and requests, and only their config claims are
-left. Prowlarr stays: Aurral searches Usenet through it for SABnzbd.
+2026-12-28. Radarr, Sonarr, Seerr and Prowlarr were removed on 2026-12-29;
+HolyArrs took over the library, downloads, requests and indexers. Aurral has no
+Usenet source since then. Only the Prowlarr config claim is left.
 
 Navidrome is at 0 since 2026-12-02, as a test of a few weeks. Subsonic
 clients use Aurral's own server at `aurral.pxldi.de/rest/` (LAN and tailnet,
@@ -270,7 +270,6 @@ is on Tailscale" is not an answer on its own.
 | paperless | `paperless.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
 | immich | `photos.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
 | immich | `photos.pxldi.de` | tunnel | none |
-| media | `prowlarr.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | tandoor | `recipes.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |
 | media | `sabnzbd.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |
 | slskd | `slskd.pxldi.de` | LAN/tailnet + Authentik | internal-only,authentik-forward-auth |

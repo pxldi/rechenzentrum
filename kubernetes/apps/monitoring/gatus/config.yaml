@@ -154,12 +154,6 @@ endpoints:
       - "[STATUS] < 300"
 
   # --- House-only, checked on the Service ---
-  - name: Prowlarr
-    group: house
-    url: http://prowlarr.media.svc.cluster.local:9696/ping
-    <<: *house
-    conditions:
-      - "[STATUS] == 200"
   - name: HolyArrs
     group: house
     url: http://holyarrs.media.svc.cluster.local:6262/

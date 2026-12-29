@@ -4,7 +4,6 @@ kind: Kustomization
 namespace: media
 resources:
   - pvcs.yaml
-  - prowlarr
   - sabnzbd
   - holyarrs
   - jellyfin
@@ -17,7 +16,7 @@ resources:
   - networkpolicy-egress-slskd.yaml
 components:
   # Egress. Workloads here talk to each other by Service name: aurral to
-  # prowlarr and sabnzbd, holyarrs to sabnzbd, schall to its own Postgres.
+  # tidarr, holyarrs to sabnzbd, schall to its own Postgres.
   # The internet rule is for indexers, usenet and metadata; the API server for
   # the schall CNPG instance. networkpolicy-egress-slskd.yaml adds slskd, which
   # left this namespace but is still Schall's download path.

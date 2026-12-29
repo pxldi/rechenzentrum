@@ -5,12 +5,6 @@
 
 locals {
   forward_auth_apps = {
-    prowlarr = {
-      name        = "Prowlarr"
-      host        = "prowlarr.${var.domain}"
-      icon        = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/prowlarr.png"
-      description = "Indexer Management"
-    }
     holyarrs = {
       name        = "HolyArrs"
       host        = "watch.${var.domain}"

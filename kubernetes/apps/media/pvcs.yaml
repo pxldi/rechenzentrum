@@ -84,36 +84,6 @@ spec:
     requests:
       storage: 10Gi
 ---
-# Sonarr is removed. Its volume has reclaim policy Delete, so dropping this
-# claim deletes the old config for good.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: sonarr-config-pvc
-  namespace: media
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-ssd
-  resources:
-    requests:
-      storage: 5Gi
----
-# Radarr is removed. Its volume has reclaim policy Delete, so dropping this
-# claim deletes the old config for good.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: radarr-config-pvc
-  namespace: media
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-ssd
-  resources:
-    requests:
-      storage: 5Gi
----
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -127,6 +97,8 @@ spec:
     requests:
       storage: 5Gi
 ---
+# Prowlarr is removed. The claim keeps its indexer settings; its volume has
+# reclaim policy Delete, so dropping this claim deletes them for good.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -189,21 +161,6 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: navidrome-data-pvc
-  namespace: media
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-ssd
-  resources:
-    requests:
-      storage: 5Gi
----
-# Seerr is removed. Its volume has reclaim policy Delete, so dropping this
-# claim deletes the old config for good.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: seerr-config-pvc
   namespace: media
 spec:
   accessModes:

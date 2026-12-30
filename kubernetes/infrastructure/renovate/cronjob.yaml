@@ -80,7 +80,7 @@ spec:
             # Reusing the renovate image also means the layer is already
             # present, one less thing to pull, and one less supply chain.
             - name: mint-token
-              image: renovate/renovate:45.57.0@sha256:bd340e80c21aa82141ee3d6c5514ab161cb373caa92e38dde32cf4268a26a392
+              image: renovate/renovate:45.59.1@sha256:37c3d096c292b6ceae286c3de2b1403cbf759baf3e1e4915ed83fba87286405a
               command:
                 - sh
                 - -c
@@ -152,7 +152,7 @@ spec:
                   mountPath: /token
           containers:
             - name: renovate
-              image: renovate/renovate:45.57.0@sha256:bd340e80c21aa82141ee3d6c5514ab161cb373caa92e38dde32cf4268a26a392
+              image: renovate/renovate:45.59.1@sha256:37c3d096c292b6ceae286c3de2b1403cbf759baf3e1e4915ed83fba87286405a
               # RENOVATE_TOKEN must be an env var, and the token only exists at
               # runtime — so read it off the tmpfs and exec renovate.
               command:

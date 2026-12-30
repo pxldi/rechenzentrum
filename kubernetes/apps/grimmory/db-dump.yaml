@@ -46,7 +46,7 @@ spec:
             - name: dump
               # The server's own image: the same mariadb-dump as the server,
               # and wget for the pings. command replaces its s6 entrypoint.
-              image: lscr.io/linuxserver/mariadb:11.8.10@sha256:47ccee764b4749c5071013575333f5a24c50b0aba678179b3fd30637cbcce7ee
+              image: lscr.io/linuxserver/mariadb:11.8.10@sha256:b08af57f55bc978acbbe211f82c6b343aaa4756a21caaea454efa9694b8dfa0d
               command:
                 - sh
                 - -c

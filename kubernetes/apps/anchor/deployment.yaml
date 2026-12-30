@@ -2,10 +2,18 @@
 # Postgres (kubernetes/databases/anchor), attachments and avatars on
 # anchor-data.
 #
-# One container runs supervisord, which starts the Nest API on 3001 and the
-# Next.js web on 3000. The web proxies /api to the API, so 3000 is the only
-# port the route needs. PG_HOST is set, so the image's embedded Postgres stays
-# off.
+# The image is our fork, github.com/pxldi/anchor: upstream's main plus a custom
+# note order and faster boards. A tag there (pxldi-<upstream version>-<build>)
+# builds it.
+#
+# One container runs the Nest API on 3001 and the Next.js web on 3000, and stops
+# when either of them stops. The web proxies /api to the API, so 3000 is the
+# only port the route needs. PG_HOST is set, so the image's embedded Postgres
+# stays off.
+#
+# Going back to upstream's 0.18.1 needs one change in the database first, or
+# every login fails with a 500:
+#   ALTER TABLE "RefreshToken" ALTER COLUMN "sessionId" DROP NOT NULL;
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,7 +51,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: anchor
-          image: ghcr.io/zhfahim/anchor:0.18.1@sha256:83121433fcbc60f1491f1d5c761d2bac59519884ad31d0c464b7fce931d75d8e
+          image: ghcr.io/pxldi/anchor:pxldi-0.18.1-1@sha256:ca21b161846c5fba8e4bc798d572816b034ea35f8dfaf18bce651317e00f1899
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -60,8 +68,6 @@ spec:
               value: "5432"
             - name: PG_DATABASE
               value: anchor
-            # The entrypoint pastes these into DATABASE_URL without encoding,
-            # so the password in anchor-credentials is letters and digits only.
             - name: PG_USER
               valueFrom:
                 secretKeyRef:
@@ -98,6 +104,9 @@ spec:
               value: "true"
             - name: USER_SIGNUP
               value: disabled
+            # Locks access for AI apps off, whatever the admin panel says.
+            - name: MCP_ENABLED
+              value: "false"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -107,14 +116,6 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
-            - name: supervisord
-              mountPath: /etc/supervisord.conf
-              subPath: supervisord.conf
-              readOnly: true
-            # supervisord's pid file and control socket.
-            - name: scratch
-              mountPath: /var/run
-              subPath: run
             - name: scratch
               mountPath: /tmp
               subPath: tmp
@@ -152,8 +153,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: anchor-data
-        - name: supervisord
-          configMap:
-            name: anchor-supervisord
         - name: scratch
           emptyDir: {}

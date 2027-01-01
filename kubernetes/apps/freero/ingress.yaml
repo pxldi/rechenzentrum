@@ -1,0 +1,33 @@
+# Tailnet only. The shared internal-only middleware also admits the LAN, so
+# this app has its own allowlist. Traefik sees the real client address, see
+# infrastructure-config/traefik/middleware-internal-only.yaml.
+#
+# No forward-auth: agents call /mcp and /api/v1 with bearer tokens, which
+# cannot follow a login redirect. Freero's own accounts are the login.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tailnet-only
+  namespace: freero
+spec:
+  ipAllowList:
+    sourceRange:
+      - 100.64.0.0/10
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: freero
+  namespace: freero
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`storyboard.pxldi.de`)
+      priority: 10
+      middlewares:
+        - name: tailnet-only
+      services:
+        - name: freero
+          port: 8080

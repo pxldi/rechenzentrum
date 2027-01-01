@@ -34,6 +34,7 @@ spec:
     - name: database-romm
     - name: database-schnipsel
     - name: database-quest
+    - name: database-freero
   decryption:
     provider: sops
     secretRef:

@@ -44,6 +44,9 @@
   "apps/v1/Deployment/fredy/fredy": {
     "kind": "Deployment"
   },
+  "apps/v1/Deployment/freero/freero": {
+    "kind": "Deployment"
+  },
   "apps/v1/Deployment/gotify/gotify": {
     "kind": "Deployment"
   },
@@ -193,6 +196,10 @@
     "kind": "Cluster",
     "spec_sha256": "9fbd59478bb28e2e51518893db71d7acb5ab70666fce85ac232272661e1c596f"
   },
+  "postgresql.cnpg.io/v1/Cluster/freero/freero-postgresql": {
+    "kind": "Cluster",
+    "spec_sha256": "a151b3b884487092e7c545f706e92a1e3e0331aa878ead2583453824c3eca4fa"
+  },
   "postgresql.cnpg.io/v1/Cluster/immich/immich-postgresql": {
     "kind": "Cluster",
     "spec_sha256": "92966a3c293a2a804079657bca480c3f871da193e3db54c77a1061879b7b6368"
@@ -264,6 +271,9 @@
     "kind": "Namespace"
   },
   "v1/Namespace//fredy": {
+    "kind": "Namespace"
+  },
+  "v1/Namespace//freero": {
     "kind": "Namespace"
   },
   "v1/Namespace//gotify": {
@@ -390,6 +400,10 @@
   "v1/PersistentVolumeClaim/fredy/fredy-data": {
     "kind": "PersistentVolumeClaim",
     "spec_sha256": "080fc65af7b8c09a79d9dc57d30a5b1afdd62c66aa9c10a1e5cd2223d120a8ec"
+  },
+  "v1/PersistentVolumeClaim/freero/freero-data": {
+    "kind": "PersistentVolumeClaim",
+    "spec_sha256": "12aa304e456bb83d8a9f73712a653df884b52c7843c3056b6c0f1165762446dd"
   },
   "v1/PersistentVolumeClaim/gotify/gotify-data-pvc": {
     "kind": "PersistentVolumeClaim",

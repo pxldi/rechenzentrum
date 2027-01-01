@@ -8,6 +8,7 @@ resources:
   - forgejo.yaml
   - forgejo-runner.yaml
   - fredy.yaml
+  - freero.yaml
   - gotify.yaml
   - grimmory.yaml
   - home-assistant.yaml

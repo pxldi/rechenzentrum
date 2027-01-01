@@ -143,6 +143,10 @@ no forward-auth), so `music.pxldi.de` has no pod behind it.
   on, and match existing users by username so the root account links to the
   authentik user of the same name. Mobile redirect URI stays
   `audiobookshelf://oauth`.
+- **Freero** (`storyboard.pxldi.de`) is tailnet only: its own `tailnet-only`
+  middleware leaves the LAN out. No forward-auth, because agents call `/mcp`
+  and `/api/v1` with bearer tokens. Freero's own accounts are the login, and
+  sign-up is open to whoever reaches the page.
 - **RomM** (`games.pxldi.de`) is LAN/tailnet only, with no forward-auth, the
   same shape: handheld clients send API tokens. Its password login and setup
   wizard are off (`DISABLE_USERPASS_LOGIN`, `DISABLE_SETUP_WIZARD`), so its
@@ -249,6 +253,7 @@ is on Tailscale" is not an answer on its own.
 | forgejo | `git.pxldi.de` | LAN/tailnet | internal-only |
 | romm | `games.pxldi.de` | LAN/tailnet | internal-only |
 | quest | `todo.pxldi.de` `schnipsel.pxldi.de` | LAN/tailnet | internal-only,quest-rate-limit |
+| freero | `storyboard.pxldi.de` | tailnet | tailnet-only |
 | quest | `todo-mcp.pxldi.de` `schnipsel-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`) \|\| PathPrefix(`/oauth/`))` | Anthropic range and house | anthropic-and-house,quest-rate-limit |
 | quest | `todo-mcp.pxldi.de` `schnipsel-mcp.pxldi.de` `(PathPrefix(`/mcp`) \|\| PathPrefix(`/.well-known/`) \|\| PathPrefix(`/oauth/`))` | tunnel, Anthropic range only | anthropic-tunnel,quest-rate-limit-tunnel |
 | gotify | `gotify.pxldi.de` | LAN/tailnet/pods | internal-or-cluster |

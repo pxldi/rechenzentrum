@@ -224,6 +224,12 @@ endpoints:
     <<: *house
     conditions:
       - "[STATUS] == 200"
+  - name: Freero
+    group: house
+    url: http://freero.freero.svc.cluster.local:8080/readyz
+    <<: *house
+    conditions:
+      - "[STATUS] == 200"
   - name: Scrutiny
     group: house
     url: http://scrutiny.scrutiny.svc.cluster.local:8080/api/health

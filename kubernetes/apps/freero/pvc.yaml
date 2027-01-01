@@ -1,0 +1,15 @@
+# Uploaded pictures and files, and the outbox described in deployment.yaml.
+# The boards themselves are in Postgres (kubernetes/databases/freero), which
+# barman archives to B2. Velero copies this volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: freero-data
+  namespace: freero
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 10Gi

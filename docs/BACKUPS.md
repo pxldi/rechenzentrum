@@ -31,7 +31,7 @@ day; see below.
 
 ## Weekly automated restore test
 
-Every Wednesday (Europe/Berlin) ten CronJobs named `restore-test` and one
+Every Wednesday (Europe/Berlin) eleven CronJobs named `restore-test` and one
 named `restore-test-authentik-db` restore the newest backups and check what
 came back. Each run starts by removing whatever the previous one left, and ends
 by deleting its copy. A failed authentik run keeps its copy until
@@ -48,6 +48,7 @@ by deleting its copy. A failed authentik run keeps its copy until
 | `romm/restore-test` | 11:45 | `romm-postgresql`, likewise | likewise |
 | `schnipsel/restore-test` | 12:15 | `schnipsel-postgresql`, likewise; goes with schnipsel's removal | likewise |
 | `quest/restore-test` | 12:30 | `quest-postgresql`, likewise | likewise |
+| `freero/restore-test` | 12:45 | `freero-postgresql`, likewise | likewise |
 | `velero-restore-test/restore-test` | 10:45 | gotify's `data` volume from the newest `daily-critical-backup` | Restore `Completed`, PodVolumeRestore `Completed`, gotify Ready on the restored database |
 | `velero-restore-test/restore-test-authentik-db` | 12:00 | authentik's database volume from the newest `daily-critical-backup`, then its newest dump into an empty Postgres 17 | Restore and PodVolumeRestore `Completed`, a dump from the last 36 hours, `pg_restore` without errors, at least 200 tables, 20 applications, one user and one flow |
 
